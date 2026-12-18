@@ -1083,8 +1083,7 @@
           </div>
           <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
             <button class="btn btn-primary btn-sm" id="practiceNotebookBtn">专门重测错题/生词</button>
-            <button class="btn btn-sm" id="openSyncModalBtn">⇄ 同步到手机 / 导入</button>
-            <button class="btn btn-sm" id="exportNotebookBtn" title="导出备份 JSON 文件">↓ 导出 JSON</button>
+            <button class="btn btn-sm" id="exportNotebookBtn">↓ 导出 JSON</button>
             <button class="btn btn-danger btn-sm" id="clearNotebookBtn">清空本子</button>
           </div>
         </div>
@@ -1176,9 +1175,8 @@
         </div>
       </div>
 
-      <div style="margin-top:auto;padding-top:1rem;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:0.65rem;">
-        <span class="drawer-section-title" style="margin-bottom:0;">跨设备同步与进度管理</span>
-        <button class="btn" style="width:100%;" id="settingsSyncBtn">⇄ 跨设备同步（电脑 ↔ 手机）</button>
+      <div style="margin-top:auto;padding-top:1rem;border-top:1px solid var(--border);">
+        <span class="drawer-section-title">进度管理</span>
         <button class="btn btn-danger" style="width:100%;" id="resetDeckBtn">重置洗牌进度并重新开始</button>
         <p style="font-size:0.75rem;color:var(--text-muted);margin:0.5rem 0 0;">重置仅清空洗牌队列和当前份次，不会删除你的错题生词本和导入词包。</p>
       </div>
@@ -1222,81 +1220,6 @@
         <button class="btn" id="awLookupBtn" type="button" style="margin-right:auto;" title="在 Jisho 词典中查这个词">🔍 查词</button>
         <button class="btn" id="awCancelBtn" type="button">取消</button>
         <button class="btn btn-primary" id="awSaveBtn" type="button">★ 加入生词本</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 跨设备同步弹窗（支持同步口令、带数据链接、JSON 文件导入导出） -->
-  <div class="modal-backdrop" id="syncModal">
-    <div class="modal-box" style="width:min(520px,100%);max-height:90vh;overflow-y:auto;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
-        <h4 class="modal-title" style="margin:0;">⇄ 跨设备同步（电脑 ↔ 手机）</h4>
-        <button class="btn btn-ghost btn-icon" id="closeSyncModalBtn" type="button">✕</button>
-      </div>
-      <p class="modal-desc" style="margin-bottom:0.85rem;font-size:0.83rem;">配置一次 <strong>GitHub Gist</strong> 即可电脑与手机<strong>自动双向同步</strong>；下方也保留了 <strong>S2 超短口令</strong> 与 JSON 备份作离线兜底。</p>
-
-      <div style="background:var(--primary-soft);border:1px solid var(--primary-border);border-radius:var(--radius-md);padding:0.9rem;margin-bottom:0.9rem;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.45rem;flex-wrap:wrap;">
-          <div style="font-size:0.86rem;font-weight:800;color:var(--primary);">☁️ GitHub Gist 云端自动双向同步（推荐）</div>
-          <span id="gistSyncStatus" style="font-size:0.74rem;color:var(--text-muted);font-weight:600;">未配置</span>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:0.5rem;">
-          <input type="text" class="input" id="gistIdInput" placeholder="Gist ID（可直接粘贴完整 gist.github.com 网址）" style="font-size:0.82rem;padding:0.45rem 0.65rem;" />
-          <div style="display:flex;gap:0.4rem;align-items:center;">
-            <input type="password" class="input" id="gistTokenInput" placeholder="GitHub Token（仅勾选 gist 权限，以 ghp_ 开头）" style="flex:1;font-size:0.82rem;padding:0.45rem 0.65rem;" />
-            <button class="btn btn-sm" id="toggleGistTokenBtn" type="button" title="显示/隐藏 Token" style="padding:0.45rem 0.6rem;">👁</button>
-          </div>
-          <label class="toggle-label" style="font-size:0.8rem;">
-            <input type="checkbox" id="gistAutoSyncToggle" checked />
-            <span>打开网页、做题 & 收藏后自动双向同步</span>
-          </label>
-          <div style="font-size:0.73rem;color:var(--text-muted);line-height:1.45;">已自动同步：<strong>错题生词 + 自定义词 + 当前刷题进度</strong>（以最新操作设备为准）。Token 仅保存在本地浏览器。</div>
-          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.15rem;">
-            <button class="btn btn-primary btn-sm" id="gistSaveSyncBtn" type="button">☁️ 保存并立即同步</button>
-            <button class="btn btn-sm" id="gistSyncNowBtn" type="button">↻ 立即同步</button>
-            <button class="btn btn-danger btn-sm" id="gistClearBtn" type="button" style="margin-left:auto;">清除配置</button>
-          </div>
-        </div>
-      </div>
-
-      <div style="background:var(--surface-soft);border:1px solid var(--border);border-radius:var(--radius-md);padding:0.9rem;margin-bottom:0.9rem;">
-        <div style="font-size:0.84rem;font-weight:800;margin-bottom:0.45rem;">离线备用：导出 S2 短口令 / 文件</div>
-        <div id="syncExportMeta" style="font-size:0.78rem;color:var(--text-muted);margin-bottom:0.65rem;">正在统计本地记录…</div>
-        <label class="toggle-label" style="margin-bottom:0.65rem;">
-          <input type="checkbox" id="syncIncludeStateToggle" />
-          <span>同时包含刷题进度（默认不勾选以保持口令超短）</span>
-        </label>
-        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-          <button class="btn btn-primary btn-sm" id="copySyncCodeBtn" type="button">📋 一键复制同步口令</button>
-          <button class="btn btn-sm" id="copySyncLinkBtn" type="button">🔗 复制带数据链接</button>
-          <button class="btn btn-sm" id="downloadSyncJsonBtn" type="button">↓ 下载备份 (.json)</button>
-        </div>
-        <textarea class="textarea" id="syncExportPreview" readonly style="min-height:68px;margin-top:0.6rem;display:none;font-size:0.75rem;"></textarea>
-      </div>
-
-      <div style="background:var(--surface-soft);border:1px solid var(--border);border-radius:var(--radius-md);padding:0.9rem;">
-        <div style="font-size:0.84rem;font-weight:800;margin-bottom:0.45rem;">离线备用：粘贴 S2 短口令 / 导入文件</div>
-        <textarea class="textarea" id="syncImportInput" placeholder="粘贴 S2:... 短口令、LYR1:... 口令、带数据链接，或旧版 JSON 内容" style="min-height:90px;font-size:0.78rem;"></textarea>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-top:0.6rem;">
-          <div style="display:flex;gap:0.75rem;flex-wrap:wrap;font-size:0.8rem;color:var(--text-secondary);">
-            <label class="toggle-label" style="font-size:0.8rem;">
-              <input type="radio" name="syncMergeMode" value="merge" checked />
-              <span>智能合并（推荐）</span>
-            </label>
-            <label class="toggle-label" style="font-size:0.8rem;">
-              <input type="radio" name="syncMergeMode" value="replace" />
-              <span>覆盖本地</span>
-            </label>
-          </div>
-          <label class="btn btn-sm" style="cursor:pointer;">
-            📂 选择备份文件
-            <input type="file" id="syncFileInput" accept=".json,application/json,text/plain" style="display:none;" />
-          </label>
-        </div>
-        <div style="display:flex;justify-content:flex-end;gap:0.5rem;margin-top:0.75rem;">
-          <button class="btn btn-sm" id="syncCancelBtn" type="button">关闭</button>
-          <button class="btn btn-primary btn-sm" id="doSyncImportBtn" type="button">立即导入</button>
-        </div>
       </div>
     </div>
   </div>
@@ -3524,8 +3447,7 @@
         CUSTOM_WORDS: "jp_lyrics_custom_words_v1",
         STATE: "jp_lyrics_state_v1",
         NOTEBOOK: "jp_lyrics_notebook_v1",
-        PREFS: "jp_lyrics_prefs_v1",
-        GIST_CFG: "jp_lyrics_gist_cfg_v1"
+        PREFS: "jp_lyrics_prefs_v1"
       };
       const ROUND_SIZE = 50;
       const OPTION_KEYS = ["A", "B", "C", "D"];
@@ -3739,15 +3661,8 @@
       }
 
       function savePrefs() { safeWriteJSON(STORAGE_KEYS.PREFS, prefs); }
-      function saveNotebook(skipCloud = false) {
-        safeWriteJSON(STORAGE_KEYS.NOTEBOOK, notebook);
-        if (!skipCloud) scheduleGistAutoSync();
-      }
-      function saveState(skipCloud = false) {
-        if (state && !skipCloud) state.updatedAt = Date.now();
-        safeWriteJSON(STORAGE_KEYS.STATE, state);
-        if (!skipCloud) scheduleGistAutoSync();
-      }
+      function saveNotebook() { safeWriteJSON(STORAGE_KEYS.NOTEBOOK, notebook); }
+      function saveState() { safeWriteJSON(STORAGE_KEYS.STATE, state); }
 
       function initNewDeck(mode, resetRoundNumber = true) {
         const pool = getFilteredPool(mode);
@@ -3793,15 +3708,6 @@
         saveState();
       }
 
-      const PURE_KANA_RE = /^[\u3040-\u309F\u30A0-\u30FFー・]+$/;
-      function isPureKanaWord(word) {
-        return PURE_KANA_RE.test(String(word || "").trim());
-      }
-      function needsMeaningQuiz(item) {
-        if (!item) return false;
-        return item.word === item.reading || isPureKanaWord(item.word);
-      }
-
       /**
        * 生成单道选择题（保证 4 个选项的显示标签两两不同、无重复干扰项）
        */
@@ -3812,7 +3718,7 @@
         let qKind = "reading"; // reading | meaning | reverse
         if (mode === "reverse") {
           qKind = "reverse";
-        } else if (target.type === "C" || needsMeaningQuiz(target)) {
+        } else if (target.type === "C") {
           qKind = "meaning";
         } else {
           qKind = "reading";
@@ -3871,15 +3777,7 @@
         }
         state.deckQueue = validQueue;
         state.deckCursor = Math.min(state.deckCursor, validQueue.length);
-        state.currentRoundItems = state.currentRoundItems
-          .filter(q => q && vocabMap.has(q.targetId))
-          .map(q => {
-            const t = vocabMap.get(q.targetId);
-            if (q.selectedId === null && q.qKind === "reading" && needsMeaningQuiz(t)) {
-              return generateQuestion(q.targetId, state.mode) || q;
-            }
-            return q;
-          });
+        state.currentRoundItems = state.currentRoundItems.filter(q => q && vocabMap.has(q.targetId));
         if (state.currentRoundItems.length === 0) {
           buildNextRound();
         }
@@ -3895,22 +3793,10 @@
 
       let currentUtter = null;
 
-      const IS_MOBILE_DEVICE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
-
       function pickSelectedJapaneseVoice() {
+        if (!prefs.voiceName) return null;
         const voices = getJapaneseVoices();
-        if (!voices.length) return null;
-        if (prefs.voiceName) {
-          const exact = voices.find(v => v.name === prefs.voiceName);
-          if (exact) return exact;
-        }
-        // 自动优先挑选各平台更自然的日语发音人（iOS/Android/Desktop）
-        const preferred = ["Google 日本語", "Kyoko", "O-Ren", "Otoya", "Nanami", "Keita", "Haruka", "Ayumi", "Microsoft"];
-        for (const kw of preferred) {
-          const hit = voices.find(v => (v.name || "").includes(kw));
-          if (hit) return hit;
-        }
-        return voices.find(v => /^ja[-_]JP$/i.test(v.lang)) || voices[0] || null;
+        return voices.find(v => v.name === prefs.voiceName) || null;
       }
 
       function populateVoiceSelect() {
@@ -4096,9 +3982,7 @@
         if (!text) return;
         // 使用词条标注的读音朗读，避免「明日」「本気」等特殊读法被系统读成默认音读。
         const cleanText = String(text).replace(/([\u3400-\u9FFF々〆ヶ][\u3400-\u9FFF々〆ヶぁ-ゖァ-ヺー]*)\{([^{}]+)\}/g, "$2").replace(/\{[^{}]+\}/g, "");
-        const wantsLocal = prefs.voiceEngine === "voicevox" || prefs.voiceEngine === "aivisspeech";
-        // 手机端无法访问电脑本机 127.0.0.1 的 VOICEVOX/AivisSpeech，静默使用手机系统最佳日语语音
-        if (wantsLocal && !forceDefaultVoice && !IS_MOBILE_DEVICE) {
+        if ((prefs.voiceEngine === "voicevox" || prefs.voiceEngine === "aivisspeech") && !forceDefaultVoice) {
           speakWithLocalTts(cleanText);
           return;
         }
@@ -4231,6 +4115,106 @@
         "木枯らし|こがらし": [{ jp: "マフラーを揺{ゆ}らす木枯{こが}らしの中{なか}で、早足{はやあし}になりながら帰{かえ}り道{みち}の歌{うた}を口{くち}ずさんだ", zh: "在吹动围巾的初冬寒风里，加快脚步轻哼起回家路上的歌" }],
         "紅|くれない": [{ jp: "紅葉{こうよう}に染{そ}まる山道{やまみち}が深{ふか}い紅{くれない}に揺{ゆ}れ、去{さ}りゆく秋{あき}が足元{あしもと}で静{しず}かに鳴{な}った", zh: "被红叶染透的山路摇曳着深红，逝去的秋天在脚下静静作响" }],
         "花筏|はないかだ": [{ jp: "夕暮{ゆうぐ}れの堀{ほり}を流{なが}れる花筏{はないかだ}を見{み}つめ、散{ち}っても美{うつく}しい春{はる}を胸{むね}に刻{きざ}んだ", zh: "凝望黄昏护城河上缓缓流淌的落花，把即便凋零仍美好的春天铭刻心底" }],
+        "花明かり|はなあかり": [{ jp: "夜更{よふ}けの並木道{なみきみち}に漂{ただよ}う花明{はなあ}かりが、帰{かえ}り道{みち}の不安{ふあん}を白{しろ}く溶{と}かしていた", zh: "深夜林荫道上浮动的淡淡花光，融化了归途上的不安" }],
+        "花霞|はながすみ": [{ jp: "遠{とお}くの公園{こうえん}が淡{あわ}い花霞{はながすみ}に包{つつ}まれて、春{はる}の訪{おとず}れを優{やさ}しく知{し}らせてくれる", zh: "远处的公园被淡淡的花雾笼罩，温柔地告知春天的到来" }],
+        "花曇り|はなぐもり": [{ jp: "風{かぜ}のない花曇{はなぐも}りの午後{ごご}は、時間{じかん}がいつもよりゆっくり歩{ある}いている気{き}がする", zh: "无风的樱花季阴天午后，总觉得时间走得比平时更慢" }],
+        "花冷え|はなびえ": [{ jp: "思{おも}いがけない花冷{はなび}えの朝{あさ}、仕舞{しま}いかけたマフラーをもう一度{いちど}だけ首{くび}に巻{ま}いた", zh: "在意料之外的倒春寒清晨，又把快要收起来的围巾围上了脖子" }],
+        "花吹雪|はなふぶき": [{ jp: "自転車{じてんしゃ}を止{と}めて見上{みあ}げた花吹雪{はなふぶき}が、言{い}い忘{わす}れた卒業{そつぎょう}の挨拶{あいさつ}みたいに舞{ま}っていた", zh: "停下自行车仰望的落樱飞雪，仿佛忘了说出口的毕业道别般纷飞" }],
+        "野分|のわき": [{ jp: "秋{あき}の野分{のわき}が窓{まど}を叩{たた}く音{おと}に、遠{とお}い山{やま}の夜{よる}を静{しず}かに思{おも}い出{だ}した", zh: "听着秋季强风敲打窗户的声响，静静想起遥远山中的夜晚" }],
+        "故郷|ふるさと": [{ jp: "電車{でんしゃ}の窓{まど}に映{うつ}る夕焼{ゆうや}けを見{み}るたび、故郷{ふるさと}の川辺{かわべ}が胸{むね}の奥{おく}へ戻{もど}ってくる", zh: "每次看见电车窗上映出的晚霞，故乡的河畔总会重新浮上心头" }],
+        "一片|ひとひら": [{ jp: "ノートに挟{はさ}んだ一片{ひとひら}の桜{さくら}が、何年{なんねん}経{た}ってもあの春{はる}の色{いろ}を覚{おぼ}えていた", zh: "夹在笔记本里的一片樱花瓣，无论过去多少年依然记得那个春天的颜色" }],
+        "一時|ひととき": [{ jp: "湯気{ゆげ}の立{た}つ珈琲{こーひー}を飲{の}む一時{ひととき}だけが、騒{さわ}がしい毎日{まいにち}の中{なか}で僕{ぼく}を休{やす}ませてくれる", zh: "唯有喝着热气腾腾咖啡的那片刻，能在喧嚣的每一天里让我歇口气" }],
+        "一夜|ひとよ": [{ jp: "雨音{あまおと}を並{なら}んで聴{き}いた一夜{ひとよ}が、どんな約束{やくそく}よりも強{つよ}い記憶{きおく}になった", zh: "并肩听着雨声度过的那一夜，化作了比任何约定都更牢固的记忆" }],
+        "一目惚れ|ひとめぼれ": [{ jp: "夕暮{ゆうぐ}れのレコード屋{や}で見{み}つけた盤{ばん}に一目惚{ひとめぼ}れして、帰{かえ}り道{みち}ずっと胸{むね}が躍{おど}っていた", zh: "对黄昏唱片店里偶遇的一张黑胶一见钟情，回家路上一直心潮雀跃" }],
+        "一日|ついたち": [{ jp: "春{はる}の一日{ついたち}に開{あ}けた窓{まど}から、昨日{きのう}までとは違{ちが}う柔{やわ}らかな風{かぜ}が流{なが}れ込{こ}んだ", zh: "春天一号推开的窗户里，涌入了与昨天截然不同的柔和微风" }],
+        "一日中|ひねもす": [{ jp: "雨{あめ}が降{ふ}り続{つづ}く一日中{ひねもす}、好{す}きな小説{しょうせつ}を抱{かか}えて窓辺{まどべ}の椅子{いす}から動{うご}かなかった", zh: "在绵绵落雨的整整一天里，抱着喜欢的小说未曾离开窗边的椅子" }],
+        "二十日|はつか": [{ jp: "あと二十日{はつか}で季節{きせつ}が変{か}わると思{おも}うと、何気{なにげ}ない今日{きょう}さえ少{すこ}し名残惜{なごりお}しくなった", zh: "一想到再过二十天季节就会更替，就连平凡的今天也让人有些不舍" }],
+        "二十歳|はたち": [{ jp: "二十歳{はたち}の夜{よる}に見上{みあ}げた星空{ほしぞら}を、いつかまた同{おな}じ笑{わら}い声{ごえ}で語{かた}り合{あ}いたい", zh: "好想有朝一日能带着相同的笑声，再聊起二十岁夜晚仰望的那片星空" }],
+        "十八番|おはこ": [{ jp: "緊張{きんちょう}するステージの最後{さいご}は、やっぱり十八番{おはこ}の一曲{いっきょく}で会場{かいじょう}を笑顔{えがお}にしたい", zh: "令人紧张的舞台最后，果然还是想用拿手的一首歌让全场绽放笑容" }],
+        "乙女|おとめ": [{ jp: "風{かぜ}に揺{ゆ}れる白{しろ}い花{はな}を摘{つ}む乙女{おとめ}の姿{すがた}が、淡{あわ}い夢{ゆめ}みたいに記憶{きおく}へ残{のこ}っている", zh: "摘下随风摇曳白花的少女身影，如淡梦般留在了记忆里" }],
+        "男|おのこ": [{ jp: "強{つよ}い向{む}かい風{かぜ}でも背{せ}を丸{まる}めぬ男{おのこ}の背中{せなか}が、遠{とお}い夕焼{ゆうや}けの中{なか}で静{しず}かに光{ひか}っていた", zh: "即便逆风强劲仍不肯弯背的男子背影，在遥远晚霞里静静发光" }],
+        "女|おみな": [{ jp: "宵闇{よいやみ}の橋{はし}に佇{たたず}む女{おみな}の歌{うた}が、冷{つめ}たい川面{かわも}を優{やさ}しく渡{わた}って響{ひび}いた", zh: "伫立在初夜小桥上的女子歌声，温柔越过冰凉河面回荡开来" }],
+        "汝|なんじ": [{ jp: "嵐{あらし}を越{こ}えた汝{なんじ}の瞳{ひとみ}にこそ、誰{だれ}よりも強{つよ}い朝焼{あさや}けが映{うつ}っている", zh: "唯有跨越暴风雨的你的眼眸中，倒映着比谁都坚定的朝霞" }],
+        "何処|いずこ": [{ jp: "あの日{ひ}落{お}とした約束{やくそく}の鍵{かぎ}は、今{いま}や何処{いずこ}の空{そら}の下{した}で光{ひか}っているのだろう", zh: "那天遗落的约定钥匙，如今究竟在哪片天空下闪烁着呢" }],
+        "何時|いつ": [{ jp: "言{い}い忘{わす}れた「ありがとう」を何時{いつ}か届{とど}けたくて、今日{きょう}も駅{えき}の前{まえ}で待{ま}っている", zh: "总想在某个时候传达那句忘了说的「谢谢」，今天也在车站前等待着" }],
+        "何時か|いつか": [{ jp: "今{いま}は遠{とお}く離{はな}れていても、何時{いつ}かまた同{おな}じ歩幅{ほはば}で海辺{うみべ}を歩{ある}けるはずだ", zh: "即使此刻相隔遥远，总有一天一定能再次以相同步幅漫步海边" }],
+        "何時までも|いつまでも": [{ jp: "変{か}わっていく街{まち}の中{なか}で何時{いつ}までも、君{きみ}と笑{わら}った夏{なつ}の風{かぜ}だけは覚{おぼ}えていたい", zh: "在不断改变的城市里无论何时，我都只想永远记得和你欢笑的夏风" }],
+        "何気ない|なにげない": [{ jp: "何気{なにげ}ない朝{あさ}の「いってきます」が、振{ふ}り返{かえ}れば一番{いちばん}大切{たいせつ}な旋律{せんりつ}だった", zh: "那句不经意的清晨「我出门了」，回望时才发现是最珍贵的旋律" }],
+        "何となく|なんとなく": [{ jp: "雨{あめ}が近{ちか}いと何{なん}となく分{わ}かる夕方{ゆうがた}、お気{き}に入{い}りの傘{かさ}を開{ひら}いて外{そと}へ出{で}た", zh: "总觉得快要下雨的傍晚，撑起喜欢的雨伞走出了门" }],
+        "自ずから|おのずから": [{ jp: "焦{あせ}らずに一歩{いっぽ}ずつ続{つづ}けていけば、迷{まよ}いの霧{きり}も自{おの}ずから晴{は}れていく", zh: "只要不急不躁地一步步坚持下去，迷茫的雾气自然而然会散开" }],
+        "自ら|みずから": [{ jp: "誰{だれ}かの地図{ちず}に頼{たよ}らず、自{みずか}ら選{えら}んだ坂道{さかみち}を汗{あせ}をかいて登{のぼ}ってみたい", zh: "不想依赖别人的地图，想亲自流着汗爬上自己选择的坡道" }],
+        "玉蜻|たまかぎる": [{ jp: "玉蜻{たまかぎる}夕暮{ゆうぐ}れの空{そら}を眺{なが}めて、言{い}葉{ば}にできない優{やさ}しさを胸{むね}に仕舞{しま}った", zh: "望着黄昏隐约的微光天空，把难以言说的温柔收进了心底" }],
+        "蹲る|うずくまる": [{ jp: "誰{だれ}にも弱音{よわね}を見{み}せたくなくて、冷{つめ}たい階段{かいだん}の隅{すみ}で黙{だま}って蹲{うずくま}った", zh: "不想对任何人示弱，独自默默蜷缩在冰冷楼梯的角落里" }],
+        "俯く|うつむく": [{ jp: "言葉{ことば}を失{うしな}って俯{うつむ}く君{きみ}に、何{なに}も言{い}わず温{あたた}かい缶{かん}をそっと差{さ}し出{だ}した", zh: "对着沉默低头的你，什么也没说只是轻轻递上一罐热饮" }],
+        "仰ぐ|あおぐ": [{ jp: "満員{まんいん}の駅{えき}を抜{ぬ}けて夜空{よぞら}を仰{あお}ぐと、思{おも}っていたより星{ほし}が近{ちか}く光{ひか}っていた", zh: "穿过拥挤车站仰望夜空，发现星星闪耀得比想象中更近" }],
+        "翳り|かげり": [{ jp: "穏{おだ}やかな会話{かいわ}にふっと翳{かげ}りが差{さ}し、雨{あめ}の匂{にお}いが窓{まど}から入{はい}り込{こ}んで来{き}た", zh: "平静的对话忽而蒙上一层阴霾，雨水的气息从窗外飘了进来" }],
+        "揺らぐ|ゆらぐ": [{ jp: "キャンドルの炎{ほのお}みたいに揺{ゆ}らぐ夜{よる}でも、君{きみ}の名{な}を呼{よ}ぶ声{こえ}だけは真{ま}っ直{す}ぐだった", zh: "就算在如烛火般摇曳的夜晚，呼唤你名字的声音依然无比坚定" }],
+        "揺さぶる|ゆさぶる": [{ jp: "遠{とお}い太鼓{たいこ}みたいな鼓動{こどう}が胸{むね}を揺{ゆ}さぶり、立{た}ち止{ど}まっていた足{あし}が自然{しぜん}と前{まえ}へ出{だ}た", zh: "宛如远方鼓声般的心跳震撼着胸口，停滞的脚步自然向前迈出" }],
+        "燻る|くすぶる": [{ jp: "灰{はい}の下{した}でまだ燻{くすぶ}る想{おも}いに、春風{はるかぜ}が静{しず}かな火{ひ}をもう一度{いちど}だけ灯{とも}した", zh: "春风悄悄吹亮了，仍在灰烬下闷烧着的那点思念" }],
+        "焦がれる|こがれる": [{ jp: "二度{にど}と会{あ}えない季節{きせつ}に焦{こ}がれるたび、古{ふる}い歌{うた}が胸{むね}の奥{おく}で優{やさ}しく鳴{な}る", zh: "每当深深思慕再也回不去的季节，老歌便在心底温柔响起" }],
+        "慕う|したう": [{ jp: "誰{だれ}にでも変{か}わらず微笑{ほほえ}む人{ひと}を慕{した}いながら、少{すこ}しだけ自分{じぶん}も優{やさ}しくなりたかった", zh: "仰慕着对谁都报以微笑的那个人，也想让自己变得再温柔一点" }],
+        "慈しむ|いつくしむ": [{ jp: "傷{きず}だらけの昨日{きのう}さえ慈{いつく}しむように、今日{きょう}の朝焼{あさや}けが静{しず}かに肩{かた}を照{て}らした", zh: "仿佛要怜爱那满是伤痕的昨天，今天的朝霞静静照亮双肩" }],
+        "労る|いたわる": [{ jp: "疲{つか}れた声{こえ}で帰{かえ}って来{き}た君{きみ}を労{いたわ}って、湯気{ゆげ}の立{た}つスープをゆっくりテーブルへ置{お}いた", zh: "体贴着声音疲惫归来的你，轻轻把冒着热气的汤端上餐桌" }],
+        "宥める|なだめる": [{ jp: "悔{くや}しくて震{ふる}える背中{せなか}を優{やさ}しく宥{なだ}めて、明日{あした}も一緒{いっしょ}に走{はし}ろうと笑{わら}いかけた", zh: "温柔安抚因不甘而颤抖的后背，笑着约定明天也一起奔跑" }],
+        "嘲る|あざける": [{ jp: "冷{つめ}たい風{かぜ}に嘲{あざけ}られるような夜{よる}でも、自分{じぶん}の夢{ゆめ}だけは決{けっ}して手放{てばな}さない", zh: "就算在仿佛被冷风嘲笑的夜晚，也绝不放开自己的梦想" }],
+        "軋轢|あつれき": [{ jp: "ささいな軋轢{あつれき}から静{しず}かな距離{きょり}が生{う}まれ、窓{まど}の外{そと}の雨音{あまおと}だけが部屋{へや}に満{み}ちた", zh: "微小的摩擦生出了寂静的距离，唯有窗外雨声盈满整间屋子" }],
+        "綻び|ほころび": [{ jp: "強{つよ}がりな仮{か}面{めん}の綻{ほころ}びから、本当{ほんとう}は寂{さび}しい本音{ほんね}がそっと顔{かお}を出{だ}した", zh: "从逞强面具的细微破绽里，真正寂寞的真心话悄悄探出了头" }],
+        "灯|ともしび": [{ jp: "暗{くら}い海{うみ}の向{む}こうで揺{ゆ}れる灯{ともしび}を見{み}つけて、諦{あきら}めかけていた胸{むね}にまた熱{ねつ}が戻{もど}った", zh: "望见摇曳在暗海彼端的微光，险些放弃的心底又重燃了热度" }],
+        "朧げ|おぼろげ": [{ jp: "朧{おぼろ}げな朝霧{あさぎり}の中{なか}で聞{き}こえた鐘{かね}の音{おと}が、昨日{きのう}の夢{ゆめ}を優{やさ}しく閉{と}じてくれた", zh: "在朦胧晨雾中响起的钟声，温柔合上了昨夜的梦境" }],
+        "切羽詰まる|せっぱつまる": [{ jp: "切羽詰{せっぱつ}まる朝{あさ}ほど深{ふか}く息{いき}を吸{す}えば、見{み}えていたはずの答{こた}えが静{しず}かに浮{う}かび上{あ}がる", zh: "越是在紧迫到极点的清晨越要深呼吸，本该看得见的答案会静静浮现" }],
+        "宛て所|あてど": [{ jp: "宛{あ}て所{ど}を失{うしな}った手紙{てがみ}みたいに、夜風{よかぜ}の中{なか}を一人{ひとり}で静{しず}かに漂{ただよ}い続{つづ}けた", zh: "宛如失去去向的信件一般，在夜风中独自静静漂泊着" }],
+        "瞬き|まばたき": [{ jp: "花火{はなび}が散{ち}る瞬{まばた}きのあいだに、夏{なつ}のすべてを胸{むね}の奥{おく}へ焼{や}き付{つ}けておきたかった", zh: "想在烟花消散的那一眨眼间，把整个夏天都深深烙印在心底" }],
+        "仄か|ほのか": [{ jp: "雨上{あめあ}がりの庭{にわ}に漂{ただよ}う仄{ほの}かな香{かお}りが、忘{わす}れていたはずの記憶{きおく}を呼{よ}び覚{さ}ます", zh: "雨后庭院里弥漫的淡淡香气，唤醒了以为早已忘却的记忆" }],
+        "仄暗い|ほのぐらい": [{ jp: "仄暗{ほのぐら}い地下{ちか}の階段{かいだん}を降{お}りていくと、懐{なつ}かしいギターの音色{ねいろ}が迎{むか}えてくれた", zh: "沿着昏暗的地下阶梯走下去，令人怀念的吉他音色迎面而来" }],
+        "眩暈|めまい": [{ jp: "真夏{まなつ}の白{しろ}い光{ひかり}を浴{あ}びて小{ちい}さな眩暈{めまい}を覚{おぼ}え、木陰{こかげ}のベンチへ腰{こし}を下{お}ろした", zh: "沐浴盛夏白光感到一阵轻微眩晕，便在树荫长椅上坐了下来" }],
+        "喘ぐ|あえぐ": [{ jp: "長{なが}い坂道{さかみち}の途中{とちゅう}で喘{あえ}ぎながらも、頂上{ちょうじょう}の海{うみ}が見{み}たくて足{あし}を止{と}めなかった", zh: "虽然在漫长坡道半途微微喘息，但因想看山顶大海而未曾停步" }],
+        "掠れる|かすれる": [{ jp: "テープの端{はし}で掠{かす}れる古{ふる}い歌声{うたごえ}が、今夜{こんや}はやけに優{やさ}しく耳{みみ}の奥{おく}へ沁{し}みる", zh: "在磁带末尾略微沙哑的旧歌声，今晚格外温柔地沁入耳畔深处" }],
+        "掠める|かすめる": [{ jp: "窓{まど}の隙間{すきま}を掠{かす}める夜風{よかぜ}が、眠{ねむ}りかけた約束{やくそく}をもう一度{いちど}だけ揺{ゆ}らして去{さ}った", zh: "掠过窗缝的一阵夜风，又一次轻晃了快要沉睡的约定后离去" }],
+        "掻き消す|かきけす": [{ jp: "電車{でんしゃ}が過{す}ぎる音{おと}が不安{ふあん}な言葉{ことば}を掻{か}き消{け}して、最後{さいご}はただ笑顔{えがお}だけが残{のこ}った", zh: "电车呼啸而过的声音淹没了不安的话语，最后只留下了笑容" }],
+        "噛み締める|かみしめる": [{ jp: "勝{か}ち負{ま}けより一緒{いっしょ}に走{はし}った日々{ひび}を噛{か}み締{し}め、僕{ぼく}らは静{しず}かにユニフォームを畳{たた}んだ", zh: "比起输赢更仔细回味一同奔跑的日子，我们静静折好了队服" }],
+        "引き摺る|ひきずる": [{ jp: "長{なが}い影{かげ}を引{ひ}き摺{ず}る夕方{ゆうがた}の道{みち}で、重{おも}たかった後悔{こうかい}を少{すこ}しだけ置{お}いて来{き}た", zh: "在拖着长长影子的傍晚路上，悄悄放下了沉重的后悔" }],
+        "踏み締める|ふみしめる": [{ jp: "新{あたら}しい街{まち}の石畳{いしだたみ}を踏{ふ}み締{し}めるたび、自分{じぶん}の鼓動{こどう}が少{すこ}しだけ誇{ほこ}らしく響{ひび}く", zh: "每当稳稳踩实新城市的石板路，自己的心跳便略带自豪地回响" }],
+        "繋ぎ止める|つなぎとめる": [{ jp: "遠{とお}く離{はな}れても繋{つな}ぎ止{と}める声{こえ}が、深夜{しんや}の部屋{へや}に小{ちい}さな灯{あか}りをともしてくれる", zh: "即使相隔遥远仍维系彼此的声音，在深夜房间里点亮微小的灯火" }],
+        "委ねる|ゆだねる": [{ jp: "すべてを背負{せお}わずに季節{きせつ}の風{かぜ}へ委{ゆだ}ねてみたら、忘{わす}れていた笑{わら}い声{ごえ}が戻{もど}って来{き}た", zh: "试着不再独自扛起一切而交给季节的风，遗忘的笑声又回来了" }],
+        "紡ぎ出す|つむぎだす": [{ jp: "何気{なにげ}ないメモの欠片{かけら}から紡{つむ}ぎ出{だ}す歌{うた}が、誰{だれ}かの眠{ねむ}れない夜{よる}を照{て}らす", zh: "从随意记下的只言片语里编织出的歌，照亮了某人失眠的夜晚" }],
+        "導く|みちびく": [{ jp: "暗{くら}い駅{えき}を照{て}らす白{しろ}い灯標{とうひょう}が、迷{まよ}った僕{ぼく}らを帰{かえ}る場所{ばしょ}へそっと導{みちび}く", zh: "照亮昏暗车站的白色航标灯，悄悄指引迷茫的我们回到归处" }],
+        "抗い|あらがい": [{ jp: "小{ちい}さな抗{あらが}いをポケットに閉{と}じ込{こ}め、今日{きょう}も澄{す}んだ青空{あおぞら}の下{した}へ歩{ある}き出{だ}した", zh: "把那一点小小反抗收进口袋，今天也迈步走进澄澈蓝天之下" }],
+        "贖う|あがなう": [{ jp: "あの日{ひ}の涙{なみだ}を優{やさ}しさで贖{あがな}うように、今夜{こんや}は誰{だれ}よりも早{はや}く君{きみ}の名{な}を呼{よ}ぶ", zh: "仿佛要用温柔补偿那一天的眼泪，今晚比谁都更早呼唤你的名字" }],
+        "躊躇う|ためらう": [{ jp: "扉{とびら}を叩{たた}く手{て}が少{すこ}し躊躇{ためら}う夜{よる}でも、中{なか}から聞{き}こえる笑{わら}い声{ごえ}が背中{せなか}を押{お}した", zh: "就算在敲门的手略微犹豫的夜晚，屋内传来的笑声也推了我一把" }],
+        "囁き声|ささやきごえ": [{ jp: "映画館{えいがかん}の暗闇{くらやみ}に届{とど}いた囁{ささや}き声{ごえ}で、昨日{きのう}の喧嘩{けんか}が嘘{うそ}みたいに溶{と}けた", zh: "电影院黑暗中传来的耳语声，让昨天的争吵如梦般瞬间融化" }],
+        "煌びやか|きらびやか": [{ jp: "煌{きら}びやかな冬{ふゆ}のショーウィンドウの前{まえ}で、飾{かざ}らない君{きみ}の笑顔{えがお}が一番{いちばん}眩{まぶ}しく見{み}えた", zh: "在华丽璀璨的冬日橱窗前，唯有你不加修饰的笑容最为耀眼" }],
+        "絢爛|けんらん": [{ jp: "絢爛{けんらん}な夏祭{なつまつ}りの光{ひかり}の中{なか}で、二人{ふたり}だけの約束{やくそく}を胸{むね}に静{しず}かに刻{きざ}んだ", zh: "在绚烂的夏日祭典光芒之中，悄悄把只属于两人的约定铭刻心底" }],
+        "微睡|まどろみ": [{ jp: "電車{でんしゃ}の窓{まど}に揺{ゆ}れる微睡{まどろみ}から覚{さ}めたら、思{おも}っていたより近{ちか}くに海{うみ}が光{ひか}っていた", zh: "从电车窗边摇曳的浅眠中醒来，发现大海比想象中更近地在闪耀" }],
+        "揺籃|ようらん": [{ jp: "柔{やわ}らかな雨音{あまおと}に満{み}ちた部屋{へや}は、疲{つか}れた思考{しこう}を休{やす}ませる静{しず}かな揺籃{ようらん}のようだった", zh: "盈满轻柔雨声的房间，宛如让疲惫思绪歇息的安静摇篮" }],
+        "微風|そよかぜ": [{ jp: "窓{まど}から抜{ぬ}ける微風{そよかぜ}が風鈴{ふうりん}を鳴{な}らして、止{と}まっていた時間{じかん}を優{やさ}しく押{お}し進{すす}めた", zh: "穿过窗户的微风吹响风铃，温柔推动了原本停滞的时光" }],
+        "水面鏡|みなもかがみ": [{ jp: "夜明{よあ}けの湖{みずうみ}が水面鏡{みなもかがみ}になり、昨日{きのう}の迷{まよ}いまで静{しず}かに丸{まる}ごと映{うつ}していた", zh: "黎明的湖泊化作镜面，连同昨日的迷茫一并静静映照出来" }],
+        "煌星|きらぼし": [{ jp: "遠{とお}い山頂{さんちょう}で見上{みあ}げた煌星{きらぼし}が、眠{ねむ}れない夜{よる}をやさしく導{みちび}いてくれた", zh: "在遥远山顶仰望的璀璨星辰，温柔指引着这个失眠的夜晚" }],
+        "宵の明星|よいのみょうじょう": [{ jp: "部活{ぶかつ}の帰{かえ}り道{みち}で見上{みあ}げた宵{よい}の明星{みょうじょう}を、明日{あした}の目印{めじるし}みたいに胸{むね}に閉{と}じた", zh: "把社团归途上仰望的暮星，如明天的路标般悄悄珍藏心底" }],
+        "明けの明星|あけのみょうじょう": [{ jp: "始発{しはつ}を待{ま}つ冷{つめ}たいホームから明{あ}けの明星{みょうじょう}を探{さが}し、新{あたら}しい季節{きせつ}を迎{むか}えた", zh: "在等待首班车的冰冷站台上寻到启明星，迎接了崭新的季节" }],
+        "時鳥|ほととぎす": [{ jp: "月明{つきあ}かりの山道{やまみち}で聞{き}いた時鳥{ほととぎす}の声{こえ}が、夏{なつ}の夜{よる}を不思議{ふしぎ}と深{ふか}く澄{す}ませた", zh: "月光山路上听到的杜鹃啼声，让夏夜显得不可思议地深邃澄澈" }],
+        "陽炎う|かげろう": [{ jp: "遠{とお}い線路{せんろ}が陽炎{かげろ}う昼下{ひるさ}がり、昔{むかし}のままの風{かぜ}が静{しず}かに駅{えき}を通{とお}り抜{ぬ}けた", zh: "在远处铁轨热浪摇曳的午后，与从前别无二致的风静静穿过车站" }],
+        "凪ぐ|なぐ": [{ jp: "雨{あめ}が止{や}んで空{そら}が凪{な}ぐ頃{ころ}、胸{むね}の奥{おく}の焦燥{しょうそう}も自然{しぜん}と静{しず}かになっていた", zh: "雨停天晴风平浪静之时，心底的焦躁也自然而然归于平静" }],
+        "翳る日|かげるひ": [{ jp: "夕暮{ゆうぐ}れの翳{かげ}る日{ひ}でも、君{きみ}が笑{わら}うだけで世界{せかい}の隅{すみ}まで温{あたた}かく光{ひか}った", zh: "就算在黄昏渐暗的日子里，只要你一笑世界每个角落便泛起暖光" }],
+        "俯瞰|ふかん": [{ jp: "歩道橋{ほどうきょう}から街{まち}を俯瞰{ふかん}してみると、忙{いそが}しい毎日{まいにち}にも優{やさ}しいリズムが見{み}えてきた", zh: "从人行天桥上俯瞰城市，连忙碌的日常也显出了温柔的节奏" }],
+        "邂逅|かいこう": [{ jp: "思{おも}いがけない雨{あめ}の邂逅{かいこう}が、白黒{しろくろ}だったノートへ新{あたら}しい色{いろ}をそっと塗{ぬ}った", zh: "一场意料之外的雨中邂逅，为黑白的笔记本悄悄涂上了新色彩" }],
+        "喧嘩別れ|けんかわかれ": [{ jp: "あの日{ひ}の喧嘩別{けんかわか}れを笑{わら}えるようになるまで、何枚{なんまい}も季節{きせつ}の頁{ぺーじ}をめくった", zh: "直到能够笑着谈起那天的吵架分手，已不知翻过了多少页季节" }],
+        "手放す|てばなす": [{ jp: "怖{こわ}くても古{ふる}い記憶{きおく}を手放{てばな}す瞬間{しゅんかん}、空{あ}いた手{て}のひらへ新{あたら}しい光{ひかり}が落{お}ちる", zh: "就算害怕，在放开旧日记忆的那一刻，新光芒便会洒入空出的掌心" }],
+        "引き裂く|ひきさく": [{ jp: "長{なが}い無言{むごん}を引{ひ}き裂{さ}く踏切{ふみきり}の音{おと}に、言{い}い忘{わす}れた謝罪{しゃざい}だけが喉{のど}に残{のこ}った", zh: "撕裂漫长沉默的道口声响中，只有忘了说出口的道歉留在喉间" }],
+        "掻き鳴らす|かきならす": [{ jp: "誰{だれ}もいない放課後{ほうかご}の教室{きょうしつ}で弦{げん}を掻{か}き鳴{な}らし、明日{あした}への不安{ふあん}を全部{ぜんぶ}空{そら}へ投{な}げた", zh: "在空无一人的放学后教室里拨响琴弦，把对明天的不安抛向天空" }],
+        "口ずさむ|くちずさむ": [{ jp: "星{ほし}を見上{みあ}げながら口{くち}ずさむ古{ふる}いサビが、冷{つめ}たい帰{かえ}り道{みち}を少{すこ}しだけ短{みじか}くした", zh: "仰望星空轻声哼起的旧副歌，让冰冷的归途稍微变短了一些" }],
+        "振り返る|ふりかえる": [{ jp: "改札{かいさつ}の手前{てまえ}で何度{なんど}も振{ふ}り返{かえ}る君{きみ}に、笑{わら}ったまま大{おお}きく手{て}を振{ふ}り続{つづ}けた", zh: "对着在检票口前频频回头的你，我一直笑着大大地挥着手" }],
+        "蘇る|よみがえる": [{ jp: "秋風{あきかぜ}の匂{にお}いを吸{す}い込{こ}んだ瞬間{しゅんかん}、忘{わす}れていたはずの笑顔{えがお}が胸{むね}いっぱいに蘇{よみがえ}った", zh: "吸入秋风气息的那一瞬间，以为早已忘却的笑容满溢般复苏胸口" }],
+        "儚げさ|はかなげさ": [{ jp: "ガラス窓{まど}に映{うつ}る横顔{よこがお}の儚{はかな}げさが、今夜{こんや}の歌{うた}を少{すこ}しだけ切{せつ}なく響{ひび}かせる", zh: "映在玻璃窗上的侧脸所带的虚幻感，让今晚的歌更显几分酸楚" }],
+        "揺らめく|ゆらめく": [{ jp: "遠{とお}い港{みなと}の灯{あか}りが海面{かいめん}に揺{ゆ}らめき、眠{ねむ}れない目{め}を静{しず}かに包{つつ}み込{こ}んでいた", zh: "远处港湾的灯火在海面摇曳，静静包裹着难以入眠的双眼" }],
+        "瞬く星|またたくほし": [{ jp: "冬{ふゆ}の夜空{よぞら}で瞬{またた}く星{ほし}を数{かぞ}えながら、届{とど}かなくても構{かま}わないと胸{むね}に誓{ちか}った", zh: "数着冬日夜空中闪烁的繁星，暗自起誓哪怕传达不到也无所谓" }],
+        "煌めき合う|きらめきあう": [{ jp: "ステージのライトと客席{きゃくせき}の光{ひかり}が煌{きら}めき合{あ}い、一曲{いっきょく}ごとに夜{よる}が永遠{えいえん}みたいに見{み}えた", zh: "舞台灯光与观众席灯海彼此呼应闪耀，每一首歌都让夜晚仿佛永恒" }],
+        "零れ落ちる|こぼれおちる": [{ jp: "窓枠{まどわく}から零{こぼ}れ落{お}ちる朝{あさ}の陽{ひ}が、開{ひら}きっぱなしの手帳{てちょう}を温{あたた}かく染{そ}めていった", zh: "从窗框倾泻下来的清晨阳光，温柔染暖了摊开着的手账" }],
+        "溢れ出す|あふれだす": [{ jp: "好{す}きなフレーズが流{なが}れた瞬間{しゅんかん}に溢{あふ}れ出{だ}す想{おも}いを、今日{きょう}は隠{かく}さず言葉{ことば}にしてみる", zh: "在喜欢的乐句响起那一刻涌出的心意，今天试着不再隐藏地说出口" }],
+        "解ける|ほどける": [{ jp: "緊張{きんちょう}した肩{かた}がゆっくり解{ほど}けていく朝{あさ}に、昨日{きのう}より少{すこ}し軽{かる}い笑顔{えがお}が戻{もど}った", zh: "紧绷的双肩渐渐放松下来的清晨，比昨天更轻盈的笑容回来了" }],
+        "結び直す|むすびなおす": [{ jp: "ほどけたリボンを丁寧{ていねい}に結{むす}び直{なお}すみたいに、途切{とぎ}れた会話{かいわ}の続{つづ}きを明日{あした}へ繋{つな}ごう", zh: "仿佛仔细重新系好松开的丝带一般，把中断对话的后续延续至明天" }],
+        "辿り着く|たどりつく": [{ jp: "雨{あめ}の道{みち}を抜{ぬ}けて辿{たど}り着{つ}いた駅前{えきまえ}に、待{ま}ち望{のぞ}んでいた青空{あおぞら}が大{おお}きく広{ひろ}がっていた", zh: "穿过雨路终于抵达的车站前，期盼已久的蓝天大大铺展开来" }],
+        "軋み合う|きしみあう": [{ jp: "すれ違{ちが}うたび軋{きし}み合{あ}う心{こころ}さえ、本当{ほんとう}は互{たが}いに分{わ}かり合{あ}いたい証{あかし}だった", zh: "就连每次错过时彼此摩擦的心，其实也是想要真正理解对方的见证" }],
+        "囁き合う|ささやきあう": [{ jp: "夏{なつ}の夜{よる}のベランダで囁{ささや}き合{あ}った小{ちい}さな夢{ゆめ}を、大人{おとな}になっても大切{たいせつ}に覚{おぼ}えていた", zh: "夏夜阳台上彼此低语的小小梦想，即使长大成人也依然珍重铭记" }],
       };
 
       // 例句词补充释义：在已有词条基础上，本批再补充 100 个例句词；未覆盖项仍可通过 Jisho 查词。
@@ -5362,6 +5346,65 @@
         "港|みなと": "港口、港湾",
         "貰|もら": "获得、收到（貰う）",
         "早足|はやあし": "快步",
+      
+        "挨拶|あいさつ": "寒暄、问候、道别语",
+        "挟|はさ": "夹（挟む）",
+        "騒|さわ": "吵闹",
+        "休|やす": "休息（休む）",
+        "屋|や": "店铺（唱片店等）",
+        "盤|ばん": "黑胶唱片、盘面",
+        "躍|おど": "雀跃、跳动（胸が躍る）",
+        "椅子|いす": "椅子",
+        "名残惜|なごりお": "依依不舍（名残惜しい）",
+        "摘|つ": "摘采（摘む）",
+        "佇|たたず": "伫立",
+        "葉|ば": "话语（言葉）",
+        "蹲|うずくま": "蹲下",
+        "俯|うつむ": "低头",
+        "炎|ほのお": "火焰",
+        "太鼓|たいこ": "鼓、太鼓",
+        "燻|くすぶ": "闷烧、郁积（燻る）",
+        "焦|こ": "思慕（焦がれる）",
+        "慕|した": "仰慕（慕う）",
+        "慈|いつく": "怜爱（慈しむ）",
+        "労|いたわ": "体贴（労る）",
+        "宥|なだ": "安抚（宥める）",
+        "嘲|あざけ": "嘲笑（嘲る）",
+        "手放|てばな": "放手、放弃（手放す）",
+        "仮|か": "假面（仮面）",
+        "面|めん": "面具（仮面）",
+        "熱|ねつ": "热度",
+        "切羽詰|せっぱつ": "走投无路、紧迫（切羽詰まる）",
+        "仄|ほの": "淡淡",
+        "仄暗|ほのぐら": "昏暗、微暗（仄暗い）",
+        "地下|ちか": "地下",
+        "腰|こし": "腰（腰を下ろす＝坐下）",
+        "下|お": "放下、坐下（腰を下ろす）",
+        "途中|とちゅう": "途中、半路",
+        "喘|あえ": "喘息",
+        "端|はし": "边缘",
+        "掠|かす": "掠过、沙哑",
+        "掻|か": "拨开、淹没",
+        "勝|か": "赢（勝ち負け）",
+        "摺|ず": "拖（引き摺る）",
+        "背負|せお": "背负（背負う）",
+        "贖|あがな": "赎罪、补偿（贖う）",
+        "躊躇|ためら": "犹豫（躊躇う）",
+        "思考|しこう": "思考、思绪",
+        "宵|よい": "初夜",
+        "明星|みょうじょう": "金星、明星",
+        "目印|めじるし": "路标、记号",
+        "陽炎|かげろ": "阳炎热浪",
+        "昼下|ひるさ": "午后（昼下がり）",
+        "凪|な": "风平浪静（凪ぐ）",
+        "白黒|しろくろ": "黑白",
+        "喧嘩別|けんかわか": "吵架分手",
+        "何枚|なんまい": "多少张",
+        "空|あ": "空出（空く）",
+        "弦|げん": "琴弦",
+        "手前|てまえ": "前面、临近",
+        "海面|かいめん": "海面",
+        "互|たが": "互相（互いに）",
       };
 
       function lookupAutoMeaning(word, reading) {
@@ -5401,15 +5444,8 @@
         return String(raw || "").replace(/\{[^{}]+\}/g, "");
       }
 
-      const RUBY_WORD_RE = /([\u3400-\u9FFF々〆ヶ][\u3400-\u9FFF々〆ヶぁ-ゖァ-ヺー]*)\{([^{}]+)\}/;
-      function hasRubyWords(str) {
-        return RUBY_WORD_RE.test(String(str || ""));
-      }
-
-      function openAddWordModal(sourceItem, opts = {}) {
-        const sourceText = opts.sourceText || (sourceItem && sourceItem.example) || "";
-        const sourceLabel = opts.sourceLabel || "例句";
-        if (!sourceItem || !sourceText) return;
+      function openAddWordModal(sourceItem) {
+        if (!sourceItem || !sourceItem.example) return;
         addWordSourceItem = sourceItem;
         const modal = document.getElementById("addWordModal");
         const chipsEl = document.getElementById("addWordChips");
@@ -5423,11 +5459,11 @@
         readingInput.value = "";
         meaningInput.value = "";
         typeSelect.value = "K";
-        previewEl.value = `${sourceLabel}：${stripRubyPlain(sourceText)}`;
+        previewEl.value = `例句：${stripRubyPlain(sourceItem.example)}`;
 
         // 读取用户当前划选的文字，自动填入
         const selected = (window.getSelection ? String(window.getSelection().toString() || "") : "").trim();
-        const candidates = extractExampleKanjiWords(sourceText);
+        const candidates = extractExampleKanjiWords(sourceItem.example);
         if (selected && selected.length <= 20) {
           wordInput.value = selected;
           const hit = candidates.find(c => c.word === selected || selected.includes(c.word));
@@ -5576,10 +5612,7 @@
 
             ${item.usage ? `
               <div class="exp-block">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
-                  <span class="exp-block-label" style="margin-bottom:0;">${isRecognitionExample ? "使用提醒" : "用法与常见搭配"}</span>
-                  ${hasRubyWords(item.usage) ? `<button class="btn btn-sm js-add-usage-word" data-id="${escapeHtml(item.id)}" title="把用法解释里的生词加入生词本" style="padding:0.14rem 0.45rem;font-size:0.7rem;white-space:nowrap;">＋生词</button>` : ""}
-                </div>
+                <span class="exp-block-label">${isRecognitionExample ? "使用提醒" : "用法与常见搭配"}</span>
                 <div class="ruby-text">${toRuby(item.usage)}</div>
               </div>
             ` : ""}
@@ -5700,16 +5733,11 @@
           qWordDisplay.innerHTML = prefs.stemRuby ? getStemRubyWord(target) : escapeHtml(target.word);
           qHintRow.innerHTML = prefs.stemRuby ? `<span class="tag tag-neutral">提示释义：${escapeHtml(target.meaning)}</span>` : "";
         } else if (q.qKind === "meaning") {
-          const isKatakanaLoan = target.type === "C";
-          dirTag.textContent = isKatakanaLoan ? "看片假名选释义" : "看假名选中文";
-          qPrompt.textContent = isKatakanaLoan
-            ? "请选择该片假名外来语在歌词中的意思："
-            : "该词本身为假名写法，请选择它在歌词中的中文意思：";
+          dirTag.textContent = "看片假名选释义";
+          qPrompt.textContent = "请选择该片假名外来语在歌词中的意思：";
           qWordDisplay.className = "question-word ruby-text";
           qWordDisplay.textContent = target.word;
-          qHintRow.innerHTML = prefs.stemRuby && target.originOrExtra
-            ? `<span class="tag tag-neutral">${isKatakanaLoan ? "词源" : "说明"}：${escapeHtml(target.originOrExtra)}</span>`
-            : "";
+          qHintRow.innerHTML = prefs.stemRuby && target.originOrExtra ? `<span class="tag tag-neutral">词源：${escapeHtml(target.originOrExtra)}</span>` : "";
         } else {
           dirTag.textContent = "反向：看释义选词";
           qPrompt.textContent = "根据中文释义与提示，选择对应的日语歌词词汇：";
@@ -5978,13 +6006,6 @@
             }
           };
         });
-        container.querySelectorAll(".js-add-usage-word").forEach(btn => {
-          btn.onclick = () => {
-            const it = vocabMap.get(btn.dataset.id);
-            if (!it || !it.usage) return;
-            openAddWordModal(it, { sourceText: it.usage, sourceLabel: "用法说明" });
-          };
-        });
         container.querySelectorAll(".js-add-example-word").forEach(btn => {
           btn.onclick = () => {
             const it = vocabMap.get(btn.dataset.id);
@@ -6132,14 +6153,9 @@
         const localPanel = document.getElementById("localTtsPanel");
         const urlInput = document.getElementById("localTtsUrlInput");
         if (engineSel) engineSel.value = engine;
-        if (browserWrap) browserWrap.style.display = (engine === "browser" || IS_MOBILE_DEVICE) ? "block" : "none";
+        if (browserWrap) browserWrap.style.display = engine === "browser" ? "block" : "none";
         if (localPanel) localPanel.style.display = engine === "browser" ? "none" : "flex";
         if (urlInput) urlInput.value = prefs.localTtsUrl || getDefaultLocalTtsUrl(engine);
-        const statusEl = document.getElementById("localTtsStatus");
-        if (statusEl && engine !== "browser" && IS_MOBILE_DEVICE) {
-          statusEl.style.color = "var(--amber)";
-          statusEl.textContent = "手机端无法连接电脑本地 VOICEVOX/AivisSpeech，已自动切换为手机系统日语语音（可在上方选择更自然的日语音色）。";
-        }
       }
 
       function downloadJSON(data, filename) {
@@ -6152,651 +6168,6 @@
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
-      }
-
-      /* =====================================================================
-         13.5 跨设备同步（同步口令 LYR1:... / 带数据链接 / JSON 文件互转）
-      ===================================================================== */
-      const SYNC_PREFIX = "LYR1:";
-      const SYNC_SHORT_PREFIX = "S2:";
-
-      function utf8ToBase64Url(str) {
-        const bytes = new TextEncoder().encode(str);
-        let binary = "";
-        for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-        return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-      }
-
-      function base64UrlToUtf8(b64) {
-        let norm = String(b64 || "").replace(/-/g, "+").replace(/_/g, "/");
-        while (norm.length % 4) norm += "=";
-        const binary = atob(norm);
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-        return new TextDecoder().decode(bytes);
-      }
-
-      function buildSyncPayload(includeState = false) {
-        const compactNb = {};
-        Object.entries(notebook).forEach(([id, meta]) => {
-          if (!meta) return;
-          const w = Number(meta.wrongCount || 0);
-          const st = meta.star ? 1 : 0;
-          if (w > 0 || st) {
-            compactNb[id] = [w, st, Number(meta.lastAt || Date.now())];
-          }
-        });
-        const customWords = safeReadJSON(STORAGE_KEYS.CUSTOM_WORDS, []);
-        const payload = {
-          v: 1,
-          t: Date.now(),
-          n: compactNb
-        };
-        if (Array.isArray(customWords) && customWords.length > 0) {
-          payload.c = customWords;
-        }
-        if (includeState && state) {
-          const builtinIdxMap = new Map();
-          vocabList.forEach(v => {
-            if (!v._custom && typeof v._idx === "number" && v._idx >= 0 && v._idx < 100000) {
-              builtinIdxMap.set(v.id, v._idx);
-            }
-          });
-          const encId = (id) => builtinIdxMap.has(id) ? builtinIdxMap.get(id) : id;
-          payload.s = {
-            u: Number(state.updatedAt || Date.now()),
-            m: state.mode || "mixed",
-            r: Number(state.roundNumber || 1),
-            k: Number(state.deckCursor || 0),
-            i: Number(state.currentIndex || 0),
-            st: Number(state.streak || 0),
-            t0: Number(state.roundStartedAt || Date.now()),
-            f: state.roundFinished ? 1 : 0,
-            q: (state.deckQueue || []).map(encId),
-            cur: (state.currentRoundItems || []).map(q => [
-              encId(q.targetId),
-              (q.optionIds || []).map(encId),
-              q.qKind || "reading",
-              q.selectedId !== null && q.selectedId !== undefined ? encId(q.selectedId) : null,
-              q.isCorrect === null || q.isCorrect === undefined ? null : (q.isCorrect ? 1 : 0)
-            ])
-          };
-        }
-        return payload;
-      }
-
-      function encodeSyncCode(includeState = false) {
-        // 为内置词建立稳定序号映射，用 base36 增量压缩，体积缩小约 20 倍
-        const builtinIdxMap = new Map();
-        const builtinList = [];
-        vocabList.forEach(v => {
-          if (!v._custom && typeof v._idx === "number" && v._idx >= 0 && v._idx < 100000) {
-            builtinIdxMap.set(v.id, v._idx);
-            builtinList[v._idx] = v.id;
-          }
-        });
-
-        const builtinEntries = [];
-        const extraNb = {};
-        Object.entries(notebook).forEach(([id, meta]) => {
-          if (!meta) return;
-          const w = Math.max(0, Math.floor(Number(meta.wrongCount || 0)));
-          const st = meta.star ? 1 : 0;
-          if (w === 0 && !st) return;
-          if (builtinIdxMap.has(id)) {
-            builtinEntries.push({ idx: builtinIdxMap.get(id), w, st });
-          } else {
-            extraNb[id] = [w, st];
-          }
-        });
-
-        builtinEntries.sort((a, b) => a.idx - b.idx);
-        const tokens = [];
-        let prevIdx = 0;
-        for (const e of builtinEntries) {
-          const delta = e.idx - prevIdx;
-          prevIdx = e.idx;
-          let tok = delta.toString(36);
-          if (e.w === 0 && e.st === 1) tok += "*";
-          else if (e.w === 1 && e.st === 0) tok += "";
-          else if (e.w === 1 && e.st === 1) tok += "!";
-          else if (e.st === 0) tok += "." + e.w.toString(36);
-          else tok += "!" + e.w.toString(36);
-          tokens.push(tok);
-        }
-
-        let code = SYNC_SHORT_PREFIX + tokens.join(",");
-
-        // 仅在有自定义生词、非内置错题或勾选刷题进度时，才追加 ~ 扩展段
-        const customWords = safeReadJSON(STORAGE_KEYS.CUSTOM_WORDS, []);
-        const ext = {};
-        if (Object.keys(extraNb).length > 0) ext.n = extraNb;
-        if (Array.isArray(customWords) && customWords.length > 0) ext.c = customWords;
-        if (includeState && state) {
-          ext.s = {
-            m: state.mode,
-            r: state.roundNumber,
-            k: state.deckCursor,
-            i: state.currentIndex,
-            st: state.streak,
-            q: (state.deckQueue || []).map(id => builtinIdxMap.has(id) ? builtinIdxMap.get(id) : id),
-            cur: state.currentRoundItems,
-            fin: state.roundFinished ? 1 : 0
-          };
-        }
-        if (Object.keys(ext).length > 0) {
-          code += "~" + utf8ToBase64Url(JSON.stringify(ext));
-        }
-        return code;
-      }
-
-      function decodeShortSyncCode(shortBody) {
-        const builtinIdByIdx = new Map();
-        vocabList.forEach(v => {
-          if (!v._custom && typeof v._idx === "number" && v._idx >= 0 && v._idx < 100000) {
-            builtinIdByIdx.set(v._idx, v.id);
-          }
-        });
-
-        const tildePos = shortBody.indexOf("~");
-        const mainPart = tildePos >= 0 ? shortBody.slice(0, tildePos) : shortBody;
-        const extPart = tildePos >= 0 ? shortBody.slice(tildePos + 1) : "";
-
-        const nb = {};
-        const now = Date.now();
-        if (mainPart.trim()) {
-          let cursorIdx = 0;
-          const parts = mainPart.trim().split(",");
-          for (const rawTok of parts) {
-            if (!rawTok) continue;
-            const m = rawTok.match(/^([0-9a-z]+)([*!.]?)([0-9a-z]*)$/i);
-            if (!m) continue;
-            const delta = parseInt(m[1], 36);
-            if (isNaN(delta)) continue;
-            cursorIdx += delta;
-            const flag = m[2];
-            const extraNum = m[3] ? parseInt(m[3], 36) : null;
-            let w = 1, st = 0;
-            if (flag === "*") { w = 0; st = 1; }
-            else if (flag === "!") { w = extraNum !== null && !isNaN(extraNum) ? extraNum : 1; st = 1; }
-            else if (flag === ".") { w = extraNum !== null && !isNaN(extraNum) ? extraNum : 1; st = 0; }
-            const id = builtinIdByIdx.get(cursorIdx);
-            if (id) nb[id] = { wrongCount: w, star: !!st, lastAt: now };
-          }
-        }
-
-        let customWords = [];
-        let importedState = null;
-        if (extPart) {
-          const ext = JSON.parse(base64UrlToUtf8(extPart));
-          if (ext && typeof ext === "object") {
-            if (ext.n && typeof ext.n === "object") {
-              Object.entries(ext.n).forEach(([id, arr]) => {
-                if (Array.isArray(arr)) {
-                  nb[id] = { wrongCount: Number(arr[0] || 0), star: !!arr[1], lastAt: now };
-                }
-              });
-            }
-            if (Array.isArray(ext.c)) customWords = ext.c;
-            if (ext.s && Array.isArray(ext.s.q)) {
-              const queueIds = ext.s.q
-                .map(x => typeof x === "number" ? builtinIdByIdx.get(x) : x)
-                .filter(Boolean);
-              importedState = {
-                mode: ext.s.m || "mixed",
-                roundNumber: Number(ext.s.r || 1),
-                deckCursor: Number(ext.s.k || 0),
-                currentIndex: Number(ext.s.i || 0),
-                streak: Number(ext.s.st || 0),
-                deckQueue: queueIds,
-                currentRoundItems: Array.isArray(ext.s.cur) ? ext.s.cur : [],
-                roundStartedAt: now,
-                roundFinished: !!ext.s.fin
-              };
-            }
-          }
-        }
-        return { notebook: nb, customWords, state: importedState };
-      }
-
-      function copyTextSafe(text) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          return navigator.clipboard.writeText(text).then(() => true).catch(() => fallbackCopyText(text));
-        }
-        return Promise.resolve(fallbackCopyText(text));
-      }
-
-      function fallbackCopyText(text) {
-        try {
-          const ta = document.createElement("textarea");
-          ta.value = text;
-          ta.style.position = "fixed";
-          ta.style.left = "-9999px";
-          ta.style.top = "0";
-          document.body.appendChild(ta);
-          ta.focus();
-          ta.select();
-          const ok = document.execCommand("copy");
-          ta.remove();
-          return ok;
-        } catch (_) {
-          return false;
-        }
-      }
-
-      function decodeCompactState(sObj) {
-        if (!sObj || typeof sObj !== "object") return null;
-        // 兼容旧的完整对象格式
-        if (Array.isArray(sObj.deckQueue)) {
-          return Object.assign({ updatedAt: Number(sObj.updatedAt || 0) }, sObj);
-        }
-        if (!Array.isArray(sObj.q)) return null;
-        const builtinIdByIdx = new Map();
-        vocabList.forEach(v => {
-          if (!v._custom && typeof v._idx === "number" && v._idx >= 0 && v._idx < 100000) {
-            builtinIdByIdx.set(v._idx, v.id);
-          }
-        });
-        const decId = (x) => (typeof x === "number" ? (builtinIdByIdx.get(x) || null) : x);
-        const queueIds = sObj.q.map(decId).filter(Boolean);
-        const curItems = Array.isArray(sObj.cur) ? sObj.cur.map(row => {
-          if (!Array.isArray(row)) return row;
-          const targetId = decId(row[0]);
-          if (!targetId) return null;
-          return {
-            targetId,
-            optionIds: Array.isArray(row[1]) ? row[1].map(decId).filter(Boolean) : [],
-            qKind: row[2] || "reading",
-            selectedId: row[3] !== null && row[3] !== undefined ? decId(row[3]) : null,
-            isCorrect: row[4] === null || row[4] === undefined ? null : !!row[4]
-          };
-        }).filter(Boolean) : [];
-        return {
-          updatedAt: Number(sObj.u || 0),
-          mode: sObj.m || "mixed",
-          roundNumber: Number(sObj.r || 1),
-          deckCursor: Number(sObj.k || 0),
-          currentIndex: Number(sObj.i || 0),
-          streak: Number(sObj.st || 0),
-          roundStartedAt: Number(sObj.t0 || Date.now()),
-          roundFinished: !!sObj.f,
-          deckQueue: queueIds,
-          currentRoundItems: curItems
-        };
-      }
-
-      function parseIncomingSyncData(rawInput) {
-        let text = String(rawInput || "").trim();
-        if (!text) throw new Error("输入内容为空");
-
-        // 支持直接粘贴带 #sync=LYR1:... 的完整链接
-        const hashMatch = text.match(/#sync=([^\s&]+)/i);
-        if (hashMatch) {
-          text = decodeURIComponent(hashMatch[1]).trim();
-        }
-
-        // 支持 S2:... 超短数字索引同步口令
-        if (text.startsWith(SYNC_SHORT_PREFIX)) {
-          return decodeShortSyncCode(text.slice(SYNC_SHORT_PREFIX.length));
-        }
-
-        // 支持 LYR1:... 旧版同步口令
-        if (text.startsWith(SYNC_PREFIX)) {
-          const jsonStr = base64UrlToUtf8(text.slice(SYNC_PREFIX.length));
-          const obj = JSON.parse(jsonStr);
-          if (!obj || typeof obj !== "object") throw new Error("同步口令内容无效");
-          const nb = {};
-          if (obj.n && typeof obj.n === "object") {
-            Object.entries(obj.n).forEach(([id, arr]) => {
-              if (Array.isArray(arr)) {
-                nb[id] = {
-                  wrongCount: Number(arr[0] || 0),
-                  star: !!arr[1],
-                  lastAt: Number(arr[2] || Date.now())
-                };
-              } else if (arr && typeof arr === "object") {
-                nb[id] = {
-                  wrongCount: Number(arr.wrongCount || 0),
-                  star: !!arr.star,
-                  lastAt: Number(arr.lastAt || Date.now())
-                };
-              }
-            });
-          }
-          return {
-            notebook: nb,
-            customWords: Array.isArray(obj.c) ? obj.c : [],
-            state: decodeCompactState(obj.s)
-          };
-        }
-
-        // 兼容旧版导出的 JSON 数组 [{ word: {...}, meta: {...} }] 或对象备份
-        const parsed = JSON.parse(text);
-        if (Array.isArray(parsed)) {
-          const nb = {};
-          const cw = [];
-          parsed.forEach(entry => {
-            if (!entry) return;
-            const wObj = entry.word || entry;
-            const meta = entry.meta || {};
-            const word = String(wObj.word || "").trim();
-            const reading = String(wObj.reading || "").trim();
-            if (!word || !reading) return;
-            const id = `${word}|${reading}`;
-            nb[id] = {
-              wrongCount: Number(meta.wrongCount || 0),
-              star: meta.star !== undefined ? !!meta.star : true,
-              lastAt: Number(meta.lastAt || Date.now())
-            };
-            if (!vocabMap.has(id) || wObj._custom) {
-              cw.push({
-                word,
-                reading,
-                type: ["K", "A", "C"].includes(wObj.type) ? wObj.type : "K",
-                meaning: String(wObj.meaning || "").trim(),
-                originOrExtra: String(wObj.originOrExtra || "").trim(),
-                usage: String(wObj.usage || "").trim(),
-                example: String(wObj.example || "").trim(),
-                exampleZh: String(wObj.exampleZh || "").trim()
-              });
-            }
-          });
-          return { notebook: nb, customWords: cw, state: null };
-        }
-
-        if (parsed && typeof parsed === "object" && (parsed.notebook || parsed.n)) {
-          if (parsed.n) {
-            return parseIncomingSyncData(SYNC_PREFIX + utf8ToBase64Url(JSON.stringify(parsed)));
-          }
-          return {
-            notebook: parsed.notebook || {},
-            customWords: Array.isArray(parsed.customWords) ? parsed.customWords : [],
-            state: decodeCompactState(parsed.state || parsed.s)
-          };
-        }
-
-        throw new Error("未识别的格式，请粘贴 LYR1 口令或备份 JSON");
-      }
-
-      function applyImportedSyncData(incoming, mode = "merge", skipCloud = false) {
-        const existingCustom = mode === "replace" ? [] : safeReadJSON(STORAGE_KEYS.CUSTOM_WORDS, []);
-        const existingCustomKeys = new Set(existingCustom.map(c => `${String(c.word || "").trim()}|${String(c.reading || "").trim()}`));
-        let addedCustom = 0;
-
-        (incoming.customWords || []).forEach(c => {
-          const word = String(c.word || "").trim();
-          const reading = String(c.reading || "").trim();
-          if (!word || !reading) return;
-          const k = `${word}|${reading}`;
-          if (existingCustomKeys.has(k)) return;
-          existingCustomKeys.add(k);
-          existingCustom.push({
-            word,
-            reading,
-            type: ["K", "A", "C"].includes(c.type) ? c.type : "K",
-            meaning: String(c.meaning || "").trim(),
-            originOrExtra: String(c.originOrExtra || "").trim(),
-            usage: String(c.usage || "").trim(),
-            example: String(c.example || "").trim(),
-            exampleZh: String(c.exampleZh || "").trim()
-          });
-          addedCustom++;
-        });
-        safeWriteJSON(STORAGE_KEYS.CUSTOM_WORDS, existingCustom);
-        loadAllVocab();
-
-        let addedNb = 0;
-        let updatedNb = 0;
-        if (mode === "replace") {
-          notebook = {};
-          Object.entries(incoming.notebook || {}).forEach(([id, meta]) => {
-            if (!meta) return;
-            notebook[id] = {
-              wrongCount: Number(meta.wrongCount || 0),
-              star: !!meta.star,
-              lastAt: Number(meta.lastAt || Date.now())
-            };
-            addedNb++;
-          });
-        } else {
-          Object.entries(incoming.notebook || {}).forEach(([id, meta]) => {
-            if (!meta) return;
-            const prev = notebook[id];
-            if (!prev) {
-              notebook[id] = {
-                wrongCount: Number(meta.wrongCount || 0),
-                star: !!meta.star,
-                lastAt: Number(meta.lastAt || Date.now())
-              };
-              addedNb++;
-            } else {
-              const nextWrong = Math.max(Number(prev.wrongCount || 0), Number(meta.wrongCount || 0));
-              const nextStar = !!(prev.star || meta.star);
-              const nextAt = Math.max(Number(prev.lastAt || 0), Number(meta.lastAt || 0));
-              if (nextWrong !== prev.wrongCount || nextStar !== prev.star) updatedNb++;
-              notebook[id] = { wrongCount: nextWrong, star: nextStar, lastAt: nextAt };
-            }
-          });
-        }
-        saveNotebook(skipCloud);
-
-        let stateUpdated = false;
-        if (incoming.state && Array.isArray(incoming.state.deckQueue) && incoming.state.deckQueue.length > 0) {
-          const localTs = Number((state && state.updatedAt) || 0);
-          const remoteTs = Number(incoming.state.updatedAt || 0);
-          if (mode === "replace" || remoteTs > localTs) {
-            state = incoming.state;
-            if (state.mode) prefs.mode = state.mode;
-            savePrefs();
-            stateUpdated = true;
-          }
-        }
-        ensureValidState();
-        saveState(skipCloud);
-
-        updateNotebookBadge();
-        applyPrefsUI();
-        renderQuizView();
-        renderLibraryView();
-        renderNotebookView();
-        return { addedNb, updatedNb, addedCustom, stateUpdated };
-      }
-
-      function updateSyncExportMeta() {
-        const metaEl = document.getElementById("syncExportMeta");
-        if (!metaEl) return;
-        const nbCount = Object.keys(notebook).filter(id => vocabMap.has(id)).length;
-        const customWords = safeReadJSON(STORAGE_KEYS.CUSTOM_WORDS, []);
-        const includeState = !!document.getElementById("syncIncludeStateToggle")?.checked;
-        const codeLen = encodeSyncCode(includeState).length;
-        metaEl.textContent = `当前有 ${nbCount} 条错题/生词记录、${Array.isArray(customWords) ? customWords.length : 0} 个自定义词 · 同步口令约 ${codeLen} 字符`;
-      }
-
-      function openSyncModal() {
-        fillGistInputsUI();
-        updateSyncExportMeta();
-        document.getElementById("syncExportPreview").style.display = "none";
-        document.getElementById("syncModal").classList.add("open");
-      }
-
-      function closeSyncModal() {
-        document.getElementById("syncModal").classList.remove("open");
-      }
-
-      function checkUrlHashSync() {
-        try {
-          const hash = window.location.hash || "";
-          const m = hash.match(/^#sync=([^&]+)/i);
-          if (!m) return;
-          const code = decodeURIComponent(m[1]);
-          const incoming = parseIncomingSyncData(code);
-          const count = Object.keys(incoming.notebook || {}).length;
-          if (count === 0 && (!incoming.customWords || incoming.customWords.length === 0)) return;
-          // 清除 URL hash 避免重复弹窗
-          if (window.history && window.history.replaceState) {
-            window.history.replaceState(null, "", window.location.pathname + window.location.search);
-          }
-          openConfirm(
-            "检测到跨设备同步数据",
-            `链接中包含 ${count} 条错题/生词记录${incoming.customWords?.length ? ` 和 ${incoming.customWords.length} 个自定义词` : ""}，是否智能合并到当前设备？（不会覆盖你已有记录）`,
-            () => {
-              const res = applyImportedSyncData(incoming, "merge");
-              showToast(`同步成功！新增 ${res.addedNb} 条、更新 ${res.updatedNb} 条`);
-            }
-          );
-        } catch (_) {
-          // 忽略无效 hash
-        }
-      }
-
-      /* =====================================================================
-         13.6 GitHub Gist 云端自动双向同步（仅在用户自行配置 Gist ID + Token 后启用）
-      ===================================================================== */
-      const GIST_SYNC_FILENAME = "jp_lyrics_sync.json";
-      let gistCfg = Object.assign({
-        gistId: "",
-        token: "",
-        autoSync: true,
-        lastSyncAt: 0
-      }, safeReadJSON(STORAGE_KEYS.GIST_CFG, {}));
-      let gistSyncInFlight = false;
-      let gistAutoTimer = null;
-
-      function extractGistId(raw) {
-        const text = String(raw || "").trim();
-        if (!text) return "";
-        const m = text.match(/([a-f0-9]{20,})/i);
-        return m ? m[1] : text.replace(/[^a-zA-Z0-9_-]/g, "");
-      }
-
-      function saveGistCfg() {
-        safeWriteJSON(STORAGE_KEYS.GIST_CFG, gistCfg);
-      }
-
-      function formatSyncTime(ts) {
-        if (!ts) return "";
-        const d = new Date(ts);
-        const hh = String(d.getHours()).padStart(2, "0");
-        const mm = String(d.getMinutes()).padStart(2, "0");
-        return `${hh}:${mm}`;
-      }
-
-      function updateGistStatusUI(customMsg, colorVar) {
-        const el = document.getElementById("gistSyncStatus");
-        if (!el) return;
-        if (customMsg) {
-          el.textContent = customMsg;
-          el.style.color = colorVar || "var(--text-muted)";
-          return;
-        }
-        if (!gistCfg.gistId || !gistCfg.token) {
-          el.textContent = "未配置";
-          el.style.color = "var(--text-muted)";
-        } else if (gistCfg.lastSyncAt) {
-          el.textContent = `已同步 · ${formatSyncTime(gistCfg.lastSyncAt)}`;
-          el.style.color = "var(--correct)";
-        } else {
-          el.textContent = "已配置（待同步）";
-          el.style.color = "var(--primary)";
-        }
-      }
-
-      function fillGistInputsUI() {
-        const idEl = document.getElementById("gistIdInput");
-        const tokEl = document.getElementById("gistTokenInput");
-        const autoEl = document.getElementById("gistAutoSyncToggle");
-        if (idEl) idEl.value = gistCfg.gistId || "";
-        if (tokEl) tokEl.value = gistCfg.token || "";
-        if (autoEl) autoEl.checked = gistCfg.autoSync !== false;
-        updateGistStatusUI();
-      }
-
-      function scheduleGistAutoSync() {
-        if (!gistCfg.autoSync || !gistCfg.gistId || !gistCfg.token) return;
-        if (gistAutoTimer) clearTimeout(gistAutoTimer);
-        gistAutoTimer = setTimeout(() => {
-          gistAutoTimer = null;
-          cloudSyncWithGist(true);
-        }, 2500);
-      }
-
-      async function cloudSyncWithGist(silent = false) {
-        const gistId = extractGistId(gistCfg.gistId);
-        const token = String(gistCfg.token || "").trim();
-        if (!gistId || !token) {
-          if (!silent) showToast("请先填写 Gist ID 和 Token");
-          return false;
-        }
-        if (gistSyncInFlight) return false;
-        gistSyncInFlight = true;
-        updateGistStatusUI("同步中…", "var(--primary)");
-
-        const headers = {
-          "Accept": "application/vnd.github+json",
-          "Authorization": `token ${token}`
-        };
-
-        try {
-          // 1) 拉取云端 Gist 数据
-          const getRes = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
-            method: "GET",
-            headers
-          });
-          if (!getRes.ok) {
-            throw new Error(getRes.status === 401 ? "Token 无效或未勾选 gist 权限" : getRes.status === 404 ? "找不到该 Gist ID" : `拉取失败 (${getRes.status})`);
-          }
-          const gistData = await getRes.json();
-          const files = gistData && gistData.files ? gistData.files : {};
-          const fileObj = files[GIST_SYNC_FILENAME] || Object.values(files)[0];
-
-          let addedNb = 0, updatedNb = 0, addedCustom = 0, stateUpdatedCloud = false;
-          if (fileObj && typeof fileObj.content === "string") {
-            const trimmed = fileObj.content.trim();
-            if (trimmed && trimmed !== "{}") {
-              try {
-                const incoming = parseIncomingSyncData(trimmed);
-                const res = applyImportedSyncData(incoming, "merge", true);
-                addedNb = res.addedNb;
-                updatedNb = res.updatedNb;
-                addedCustom = res.addedCustom;
-                stateUpdatedCloud = !!res.stateUpdated;
-              } catch (_) {
-                // 云端若是占位文本或旧无效内容，继续以本地合并结果覆盖上传
-              }
-            }
-          }
-
-          // 2) 上传合并后的最新记录回云端 Gist
-          const payloadStr = JSON.stringify(buildSyncPayload(true));
-          const patchRes = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
-            method: "PATCH",
-            headers: Object.assign({}, headers, { "Content-Type": "application/json" }),
-            body: JSON.stringify({
-              files: {
-                [GIST_SYNC_FILENAME]: { content: payloadStr }
-              }
-            })
-          });
-          if (!patchRes.ok) {
-            throw new Error(patchRes.status === 403 ? "无写入权限，请确认 Token 勾选了 gist" : `上传失败 (${patchRes.status})`);
-          }
-
-          gistCfg.gistId = gistId;
-          gistCfg.lastSyncAt = Date.now();
-          saveGistCfg();
-          updateGistStatusUI();
-          if (!silent) {
-            showToast(`☁️ 双向同步成功！新增 ${addedNb} 条、更新 ${updatedNb} 条${addedCustom ? `、自定义词 +${addedCustom}` : ""}${stateUpdatedCloud ? " · 已同步刷题进度" : ""}`);
-          }
-          return true;
-        } catch (err) {
-          const msg = err && err.message ? err.message : "网络异常";
-          updateGistStatusUI(`同步失败：${msg}`, "var(--wrong)");
-          if (!silent) showToast(`云同步失败：${msg}`);
-          return false;
-        } finally {
-          gistSyncInFlight = false;
-        }
       }
 
       /* =====================================================================
@@ -7020,121 +6391,13 @@
           switchView("quiz");
           showToast(`已开启错题生词专练（共 ${shuffled.length} 词）`);
         });
-        document.getElementById("openSyncModalBtn").addEventListener("click", openSyncModal);
-        document.getElementById("settingsSyncBtn").addEventListener("click", () => {
-          drawer.classList.remove("open");
-          openSyncModal();
-        });
-        document.getElementById("closeSyncModalBtn").addEventListener("click", closeSyncModal);
-        document.getElementById("syncCancelBtn").addEventListener("click", closeSyncModal);
-        document.getElementById("syncModal").addEventListener("click", (e) => {
-          if (e.target.id === "syncModal") closeSyncModal();
-        });
-        document.getElementById("syncIncludeStateToggle").addEventListener("change", updateSyncExportMeta);
-
-        document.getElementById("toggleGistTokenBtn").addEventListener("click", () => {
-          const tokEl = document.getElementById("gistTokenInput");
-          if (tokEl) tokEl.type = tokEl.type === "password" ? "text" : "password";
-        });
-        document.getElementById("gistAutoSyncToggle").addEventListener("change", (e) => {
-          gistCfg.autoSync = !!e.target.checked;
-          saveGistCfg();
-        });
-        document.getElementById("gistSaveSyncBtn").addEventListener("click", async () => {
-          const gistId = extractGistId(document.getElementById("gistIdInput").value);
-          const token = document.getElementById("gistTokenInput").value.trim();
-          const autoSync = !!document.getElementById("gistAutoSyncToggle").checked;
-          if (!gistId || !token) {
-            showToast("请同时填写 Gist ID 和 Token");
-            return;
-          }
-          gistCfg.gistId = gistId;
-          gistCfg.token = token;
-          gistCfg.autoSync = autoSync;
-          saveGistCfg();
-          document.getElementById("gistIdInput").value = gistId;
-          await cloudSyncWithGist(false);
-        });
-        document.getElementById("gistSyncNowBtn").addEventListener("click", () => {
-          cloudSyncWithGist(false);
-        });
-        document.getElementById("gistClearBtn").addEventListener("click", () => {
-          openConfirm("清除云端同步配置", "确定要清除当前设备的 Gist ID 和 Token 吗？（不会删除你已有的本地错题记录或云端 Gist 文件）", () => {
-            gistCfg = { gistId: "", token: "", autoSync: true, lastSyncAt: 0 };
-            saveGistCfg();
-            fillGistInputsUI();
-            showToast("已清除当前设备的云端同步配置");
-          });
-        });
-
-        document.getElementById("copySyncCodeBtn").addEventListener("click", async () => {
-          const includeState = !!document.getElementById("syncIncludeStateToggle").checked;
-          const code = encodeSyncCode(includeState);
-          const preview = document.getElementById("syncExportPreview");
-          preview.value = code;
-          preview.style.display = "block";
-          const ok = await copyTextSafe(code);
-          showToast(ok ? "已复制同步口令！发到手机粘贴即可" : "请手动全选下方口令复制");
-        });
-
-        document.getElementById("copySyncLinkBtn").addEventListener("click", async () => {
-          const includeState = !!document.getElementById("syncIncludeStateToggle").checked;
-          const code = encodeSyncCode(includeState);
-          if (!/^https?:/i.test(window.location.protocol)) {
-            const preview = document.getElementById("syncExportPreview");
-            preview.value = code;
-            preview.style.display = "block";
-            await copyTextSafe(code);
-            showToast("当前是本地文件，已改复制「同步口令」");
-            return;
-          }
-          const base = window.location.origin + window.location.pathname + window.location.search;
-          const link = `${base}#sync=${encodeURIComponent(code)}`;
-          const preview = document.getElementById("syncExportPreview");
-          preview.value = link;
-          preview.style.display = "block";
-          const ok = await copyTextSafe(link);
-          showToast(ok ? "已复制带数据链接！用手机直接打开即可" : "请手动复制下方链接");
-        });
-
-        document.getElementById("downloadSyncJsonBtn").addEventListener("click", () => {
-          const includeState = !!document.getElementById("syncIncludeStateToggle").checked;
-          downloadJSON(buildSyncPayload(includeState), `japanese_lyrics_sync_backup.json`);
-          showToast("已下载备份文件 (.json)");
-        });
-
-        document.getElementById("syncFileInput").addEventListener("change", (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = () => {
-            document.getElementById("syncImportInput").value = String(reader.result || "");
-            showToast(`已读取文件「${file.name}」，请点击立即导入`);
-          };
-          reader.onerror = () => showToast("文件读取失败，请重试");
-          reader.readAsText(file, "utf-8");
-          e.target.value = "";
-        });
-
-        document.getElementById("doSyncImportBtn").addEventListener("click", () => {
-          const raw = document.getElementById("syncImportInput").value.trim();
-          if (!raw) { showToast("请先粘贴同步口令或选择备份文件"); return; }
-          try {
-            const incoming = parseIncomingSyncData(raw);
-            const mergeEl = document.querySelector('input[name="syncMergeMode"]:checked');
-            const mergeMode = mergeEl ? mergeEl.value : "merge";
-            const res = applyImportedSyncData(incoming, mergeMode);
-            document.getElementById("syncImportInput").value = "";
-            closeSyncModal();
-            showToast(`${mergeMode === "replace" ? "已覆盖恢复" : "已智能合并"}：新增 ${res.addedNb} 条、更新 ${res.updatedNb} 条${res.addedCustom ? `、自定义词 +${res.addedCustom}` : ""}`);
-          } catch (err) {
-            showToast(`导入失败：${err.message || "格式有误"}`);
-          }
-        });
-
         document.getElementById("exportNotebookBtn").addEventListener("click", () => {
-          downloadJSON(buildSyncPayload(false), `japanese_lyrics_sync_backup.json`);
-          showToast("已导出备份 JSON（可在同步弹窗直接导入）");
+          const data = Object.entries(notebook).filter(([id]) => vocabMap.has(id)).map(([id, meta]) => ({
+            word: vocabMap.get(id),
+            meta
+          }));
+          downloadJSON(data, `japanese_lyrics_notebook.json`);
+          showToast("已导出错题与生词本 JSON");
         });
         document.getElementById("clearNotebookBtn").addEventListener("click", () => {
           openConfirm("清空错题与生词本", "确定要清空所有答错记录和星标收藏吗？此操作无法撤销。", () => {
@@ -7243,11 +6506,6 @@
       ensureValidState();
       bindEvents();
       renderQuizView();
-      checkUrlHashSync();
-      fillGistInputsUI();
-      if (gistCfg.autoSync && gistCfg.gistId && gistCfg.token) {
-        setTimeout(() => cloudSyncWithGist(true), 600);
-      }
     })();
   </script>
 </body>
