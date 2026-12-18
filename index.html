@@ -1248,9 +1248,9 @@
           </div>
           <label class="toggle-label" style="font-size:0.8rem;">
             <input type="checkbox" id="gistAutoSyncToggle" checked />
-            <span>打开网页 & 答错/收藏后自动双向同步</span>
+            <span>打开网页、做题 & 收藏后自动双向同步</span>
           </label>
-          <div style="font-size:0.73rem;color:var(--text-muted);line-height:1.45;">Token 仅保存在你当前设备的浏览器本地，不会发送给任何第三方服务器。</div>
+          <div style="font-size:0.73rem;color:var(--text-muted);line-height:1.45;">已自动同步：<strong>错题生词 + 自定义词 + 当前刷题进度</strong>（以最新操作设备为准）。Token 仅保存在本地浏览器。</div>
           <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.15rem;">
             <button class="btn btn-primary btn-sm" id="gistSaveSyncBtn" type="button">☁️ 保存并立即同步</button>
             <button class="btn btn-sm" id="gistSyncNowBtn" type="button">↻ 立即同步</button>
@@ -3743,7 +3743,11 @@
         safeWriteJSON(STORAGE_KEYS.NOTEBOOK, notebook);
         if (!skipCloud) scheduleGistAutoSync();
       }
-      function saveState() { safeWriteJSON(STORAGE_KEYS.STATE, state); }
+      function saveState(skipCloud = false) {
+        if (state && !skipCloud) state.updatedAt = Date.now();
+        safeWriteJSON(STORAGE_KEYS.STATE, state);
+        if (!skipCloud) scheduleGistAutoSync();
+      }
 
       function initNewDeck(mode, resetRoundNumber = true) {
         const pool = getFilteredPool(mode);
@@ -3891,10 +3895,22 @@
 
       let currentUtter = null;
 
+      const IS_MOBILE_DEVICE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
+
       function pickSelectedJapaneseVoice() {
-        if (!prefs.voiceName) return null;
         const voices = getJapaneseVoices();
-        return voices.find(v => v.name === prefs.voiceName) || null;
+        if (!voices.length) return null;
+        if (prefs.voiceName) {
+          const exact = voices.find(v => v.name === prefs.voiceName);
+          if (exact) return exact;
+        }
+        // 自动优先挑选各平台更自然的日语发音人（iOS/Android/Desktop）
+        const preferred = ["Google 日本語", "Kyoko", "O-Ren", "Otoya", "Nanami", "Keita", "Haruka", "Ayumi", "Microsoft"];
+        for (const kw of preferred) {
+          const hit = voices.find(v => (v.name || "").includes(kw));
+          if (hit) return hit;
+        }
+        return voices.find(v => /^ja[-_]JP$/i.test(v.lang)) || voices[0] || null;
       }
 
       function populateVoiceSelect() {
@@ -4080,7 +4096,9 @@
         if (!text) return;
         // 使用词条标注的读音朗读，避免「明日」「本気」等特殊读法被系统读成默认音读。
         const cleanText = String(text).replace(/([\u3400-\u9FFF々〆ヶ][\u3400-\u9FFF々〆ヶぁ-ゖァ-ヺー]*)\{([^{}]+)\}/g, "$2").replace(/\{[^{}]+\}/g, "");
-        if ((prefs.voiceEngine === "voicevox" || prefs.voiceEngine === "aivisspeech") && !forceDefaultVoice) {
+        const wantsLocal = prefs.voiceEngine === "voicevox" || prefs.voiceEngine === "aivisspeech";
+        // 手机端无法访问电脑本机 127.0.0.1 的 VOICEVOX/AivisSpeech，静默使用手机系统最佳日语语音
+        if (wantsLocal && !forceDefaultVoice && !IS_MOBILE_DEVICE) {
           speakWithLocalTts(cleanText);
           return;
         }
@@ -5383,8 +5401,15 @@
         return String(raw || "").replace(/\{[^{}]+\}/g, "");
       }
 
-      function openAddWordModal(sourceItem) {
-        if (!sourceItem || !sourceItem.example) return;
+      const RUBY_WORD_RE = /([\u3400-\u9FFF々〆ヶ][\u3400-\u9FFF々〆ヶぁ-ゖァ-ヺー]*)\{([^{}]+)\}/;
+      function hasRubyWords(str) {
+        return RUBY_WORD_RE.test(String(str || ""));
+      }
+
+      function openAddWordModal(sourceItem, opts = {}) {
+        const sourceText = opts.sourceText || (sourceItem && sourceItem.example) || "";
+        const sourceLabel = opts.sourceLabel || "例句";
+        if (!sourceItem || !sourceText) return;
         addWordSourceItem = sourceItem;
         const modal = document.getElementById("addWordModal");
         const chipsEl = document.getElementById("addWordChips");
@@ -5398,11 +5423,11 @@
         readingInput.value = "";
         meaningInput.value = "";
         typeSelect.value = "K";
-        previewEl.value = `例句：${stripRubyPlain(sourceItem.example)}`;
+        previewEl.value = `${sourceLabel}：${stripRubyPlain(sourceText)}`;
 
         // 读取用户当前划选的文字，自动填入
         const selected = (window.getSelection ? String(window.getSelection().toString() || "") : "").trim();
-        const candidates = extractExampleKanjiWords(sourceItem.example);
+        const candidates = extractExampleKanjiWords(sourceText);
         if (selected && selected.length <= 20) {
           wordInput.value = selected;
           const hit = candidates.find(c => c.word === selected || selected.includes(c.word));
@@ -5551,7 +5576,10 @@
 
             ${item.usage ? `
               <div class="exp-block">
-                <span class="exp-block-label">${isRecognitionExample ? "使用提醒" : "用法与常见搭配"}</span>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+                  <span class="exp-block-label" style="margin-bottom:0;">${isRecognitionExample ? "使用提醒" : "用法与常见搭配"}</span>
+                  ${hasRubyWords(item.usage) ? `<button class="btn btn-sm js-add-usage-word" data-id="${escapeHtml(item.id)}" title="把用法解释里的生词加入生词本" style="padding:0.14rem 0.45rem;font-size:0.7rem;white-space:nowrap;">＋生词</button>` : ""}
+                </div>
                 <div class="ruby-text">${toRuby(item.usage)}</div>
               </div>
             ` : ""}
@@ -5950,6 +5978,13 @@
             }
           };
         });
+        container.querySelectorAll(".js-add-usage-word").forEach(btn => {
+          btn.onclick = () => {
+            const it = vocabMap.get(btn.dataset.id);
+            if (!it || !it.usage) return;
+            openAddWordModal(it, { sourceText: it.usage, sourceLabel: "用法说明" });
+          };
+        });
         container.querySelectorAll(".js-add-example-word").forEach(btn => {
           btn.onclick = () => {
             const it = vocabMap.get(btn.dataset.id);
@@ -6097,9 +6132,14 @@
         const localPanel = document.getElementById("localTtsPanel");
         const urlInput = document.getElementById("localTtsUrlInput");
         if (engineSel) engineSel.value = engine;
-        if (browserWrap) browserWrap.style.display = engine === "browser" ? "block" : "none";
+        if (browserWrap) browserWrap.style.display = (engine === "browser" || IS_MOBILE_DEVICE) ? "block" : "none";
         if (localPanel) localPanel.style.display = engine === "browser" ? "none" : "flex";
         if (urlInput) urlInput.value = prefs.localTtsUrl || getDefaultLocalTtsUrl(engine);
+        const statusEl = document.getElementById("localTtsStatus");
+        if (statusEl && engine !== "browser" && IS_MOBILE_DEVICE) {
+          statusEl.style.color = "var(--amber)";
+          statusEl.textContent = "手机端无法连接电脑本地 VOICEVOX/AivisSpeech，已自动切换为手机系统日语语音（可在上方选择更自然的日语音色）。";
+        }
       }
 
       function downloadJSON(data, filename) {
@@ -6156,16 +6196,30 @@
           payload.c = customWords;
         }
         if (includeState && state) {
+          const builtinIdxMap = new Map();
+          vocabList.forEach(v => {
+            if (!v._custom && typeof v._idx === "number" && v._idx >= 0 && v._idx < 100000) {
+              builtinIdxMap.set(v.id, v._idx);
+            }
+          });
+          const encId = (id) => builtinIdxMap.has(id) ? builtinIdxMap.get(id) : id;
           payload.s = {
-            mode: state.mode,
-            deckQueue: state.deckQueue,
-            deckCursor: state.deckCursor,
-            roundNumber: state.roundNumber,
-            currentRoundItems: state.currentRoundItems,
-            currentIndex: state.currentIndex,
-            streak: state.streak,
-            roundStartedAt: state.roundStartedAt,
-            roundFinished: state.roundFinished
+            u: Number(state.updatedAt || Date.now()),
+            m: state.mode || "mixed",
+            r: Number(state.roundNumber || 1),
+            k: Number(state.deckCursor || 0),
+            i: Number(state.currentIndex || 0),
+            st: Number(state.streak || 0),
+            t0: Number(state.roundStartedAt || Date.now()),
+            f: state.roundFinished ? 1 : 0,
+            q: (state.deckQueue || []).map(encId),
+            cur: (state.currentRoundItems || []).map(q => [
+              encId(q.targetId),
+              (q.optionIds || []).map(encId),
+              q.qKind || "reading",
+              q.selectedId !== null && q.selectedId !== undefined ? encId(q.selectedId) : null,
+              q.isCorrect === null || q.isCorrect === undefined ? null : (q.isCorrect ? 1 : 0)
+            ])
           };
         }
         return payload;
@@ -6330,6 +6384,47 @@
         }
       }
 
+      function decodeCompactState(sObj) {
+        if (!sObj || typeof sObj !== "object") return null;
+        // 兼容旧的完整对象格式
+        if (Array.isArray(sObj.deckQueue)) {
+          return Object.assign({ updatedAt: Number(sObj.updatedAt || 0) }, sObj);
+        }
+        if (!Array.isArray(sObj.q)) return null;
+        const builtinIdByIdx = new Map();
+        vocabList.forEach(v => {
+          if (!v._custom && typeof v._idx === "number" && v._idx >= 0 && v._idx < 100000) {
+            builtinIdByIdx.set(v._idx, v.id);
+          }
+        });
+        const decId = (x) => (typeof x === "number" ? (builtinIdByIdx.get(x) || null) : x);
+        const queueIds = sObj.q.map(decId).filter(Boolean);
+        const curItems = Array.isArray(sObj.cur) ? sObj.cur.map(row => {
+          if (!Array.isArray(row)) return row;
+          const targetId = decId(row[0]);
+          if (!targetId) return null;
+          return {
+            targetId,
+            optionIds: Array.isArray(row[1]) ? row[1].map(decId).filter(Boolean) : [],
+            qKind: row[2] || "reading",
+            selectedId: row[3] !== null && row[3] !== undefined ? decId(row[3]) : null,
+            isCorrect: row[4] === null || row[4] === undefined ? null : !!row[4]
+          };
+        }).filter(Boolean) : [];
+        return {
+          updatedAt: Number(sObj.u || 0),
+          mode: sObj.m || "mixed",
+          roundNumber: Number(sObj.r || 1),
+          deckCursor: Number(sObj.k || 0),
+          currentIndex: Number(sObj.i || 0),
+          streak: Number(sObj.st || 0),
+          roundStartedAt: Number(sObj.t0 || Date.now()),
+          roundFinished: !!sObj.f,
+          deckQueue: queueIds,
+          currentRoundItems: curItems
+        };
+      }
+
       function parseIncomingSyncData(rawInput) {
         let text = String(rawInput || "").trim();
         if (!text) throw new Error("输入内容为空");
@@ -6371,7 +6466,7 @@
           return {
             notebook: nb,
             customWords: Array.isArray(obj.c) ? obj.c : [],
-            state: obj.s || null
+            state: decodeCompactState(obj.s)
           };
         }
 
@@ -6416,7 +6511,7 @@
           return {
             notebook: parsed.notebook || {},
             customWords: Array.isArray(parsed.customWords) ? parsed.customWords : [],
-            state: parsed.state || null
+            state: decodeCompactState(parsed.state || parsed.s)
           };
         }
 
@@ -6485,20 +6580,26 @@
         }
         saveNotebook(skipCloud);
 
-        if (incoming.state && Array.isArray(incoming.state.deckQueue)) {
-          state = incoming.state;
-          if (state.mode) prefs.mode = state.mode;
-          savePrefs();
+        let stateUpdated = false;
+        if (incoming.state && Array.isArray(incoming.state.deckQueue) && incoming.state.deckQueue.length > 0) {
+          const localTs = Number((state && state.updatedAt) || 0);
+          const remoteTs = Number(incoming.state.updatedAt || 0);
+          if (mode === "replace" || remoteTs > localTs) {
+            state = incoming.state;
+            if (state.mode) prefs.mode = state.mode;
+            savePrefs();
+            stateUpdated = true;
+          }
         }
         ensureValidState();
-        saveState();
+        saveState(skipCloud);
 
         updateNotebookBadge();
         applyPrefsUI();
         renderQuizView();
         renderLibraryView();
         renderNotebookView();
-        return { addedNb, updatedNb, addedCustom };
+        return { addedNb, updatedNb, addedCustom, stateUpdated };
       }
 
       function updateSyncExportMeta() {
@@ -6648,7 +6749,7 @@
           const files = gistData && gistData.files ? gistData.files : {};
           const fileObj = files[GIST_SYNC_FILENAME] || Object.values(files)[0];
 
-          let addedNb = 0, updatedNb = 0, addedCustom = 0;
+          let addedNb = 0, updatedNb = 0, addedCustom = 0, stateUpdatedCloud = false;
           if (fileObj && typeof fileObj.content === "string") {
             const trimmed = fileObj.content.trim();
             if (trimmed && trimmed !== "{}") {
@@ -6658,6 +6759,7 @@
                 addedNb = res.addedNb;
                 updatedNb = res.updatedNb;
                 addedCustom = res.addedCustom;
+                stateUpdatedCloud = !!res.stateUpdated;
               } catch (_) {
                 // 云端若是占位文本或旧无效内容，继续以本地合并结果覆盖上传
               }
@@ -6665,7 +6767,7 @@
           }
 
           // 2) 上传合并后的最新记录回云端 Gist
-          const payloadStr = JSON.stringify(buildSyncPayload(false));
+          const payloadStr = JSON.stringify(buildSyncPayload(true));
           const patchRes = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
             method: "PATCH",
             headers: Object.assign({}, headers, { "Content-Type": "application/json" }),
@@ -6684,7 +6786,7 @@
           saveGistCfg();
           updateGistStatusUI();
           if (!silent) {
-            showToast(`☁️ 双向同步成功！新增 ${addedNb} 条、更新 ${updatedNb} 条${addedCustom ? `、自定义词 +${addedCustom}` : ""}`);
+            showToast(`☁️ 双向同步成功！新增 ${addedNb} 条、更新 ${updatedNb} 条${addedCustom ? `、自定义词 +${addedCustom}` : ""}${stateUpdatedCloud ? " · 已同步刷题进度" : ""}`);
           }
           return true;
         } catch (err) {
