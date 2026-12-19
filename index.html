@@ -899,7 +899,312 @@
       gap: 0.45rem;
     }
 
+    /* =====================================================================
+       多元测验玩法样式（沿用浅色/深色变量与三档字号，触控目标 >= 44px）
+    ===================================================================== */
+    .listen-play-btn {
+      min-height: 52px;
+      min-width: 170px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      border-radius: 999px;
+      padding: 0.7rem 1.4rem;
+    }
+    .listen-wave-hint {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+    }
+    .cloze-sentence {
+      font-size: clamp(1.18rem, 3vw, 1.55rem);
+      font-weight: 700;
+      line-height: 2.4;
+      padding: 0 0.6rem;
+      color: var(--text);
+    }
+    .cloze-blank {
+      display: inline-block;
+      min-width: 3.6em;
+      border-bottom: 3px solid var(--primary);
+      color: var(--primary);
+      font-weight: 900;
+      text-align: center;
+      margin: 0 0.15em;
+      line-height: 1.3;
+    }
+    .spelling-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .spelling-input-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .spelling-input {
+      flex: 1;
+      min-width: 180px;
+      min-height: 46px;
+      font-size: 1.12rem;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 0.06em;
+    }
+    .spelling-hint-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.84rem;
+      color: var(--amber);
+      background: var(--amber-soft);
+      border: 1px solid color-mix(in srgb, var(--amber) 35%, transparent);
+      border-radius: 999px;
+      padding: 0.25rem 0.7rem;
+      font-weight: 700;
+    }
+    .tile-answer-bar {
+      min-height: 58px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.65rem;
+      background: var(--surface-soft);
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      margin-bottom: 0.8rem;
+    }
+    .tile-pool {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+    .kana-tile {
+      min-width: 48px;
+      min-height: 46px;
+      padding: 0.45rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1.08rem;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+    .kana-tile:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      transform: translateY(-1px);
+    }
+    .kana-tile.in-answer {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .kana-tile:disabled { opacity: 0.35; cursor: default; }
+    .match-board {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .match-card {
+      min-height: 50px;
+      padding: 0.6rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      text-align: center;
+      line-height: 1.35;
+      transition: all 0.14s ease;
+    }
+    .match-card:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .match-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 25%, transparent);
+    }
+    .match-card.matched {
+      border-color: var(--correct);
+      background: var(--correct-soft);
+      color: var(--correct);
+      opacity: 0.72;
+      cursor: default;
+    }
+    .match-card.shake-wrong {
+      border-color: var(--wrong);
+      background: var(--wrong-soft);
+      animation: shakeX 0.32s ease;
+    }
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .flashcard-wrap {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+    .flashcard-box {
+      min-height: 160px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      padding: 1.25rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.65rem;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .flashcard-back {
+      border-top: 1px dashed var(--border-strong);
+      padding-top: 0.8rem;
+      margin-top: 0.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .flash-rate-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.6rem;
+      margin-top: 0.9rem;
+    }
+    .flash-rate-btn {
+      min-height: 48px;
+      font-weight: 800;
+      flex-direction: column;
+      gap: 0.15rem;
+      padding: 0.55rem 0.4rem;
+    }
+    .flash-rate-btn small {
+      font-size: 0.7rem;
+      font-weight: 500;
+      opacity: 0.82;
+    }
+    .survival-hud {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.8rem;
+      margin-bottom: 0.9rem;
+    }
+    .survival-hud.active { display: flex; }
+    .life-hearts { font-size: 1.05rem; letter-spacing: 0.12em; }
+    .survival-timer-wrap {
+      flex: 1;
+      min-width: 120px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .timer-track {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .timer-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--correct);
+      transition: width 0.1s linear, background-color 0.2s ease;
+    }
+    .timer-fill.warn { background: var(--amber); }
+    .timer-fill.danger { background: var(--wrong); }
+    .tf-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+    .tf-btn {
+      min-height: 58px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .tf-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .tf-btn.is-correct {
+      border-color: var(--correct);
+      background: var(--correct-soft);
+      color: var(--correct);
+    }
+    .tf-btn.is-wrong {
+      border-color: var(--wrong);
+      background: var(--wrong-soft);
+      color: var(--wrong);
+    }
+    .mode-stats-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      max-height: 220px;
+      overflow-y: auto;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.7rem;
+      font-size: 0.78rem;
+    }
+    .mode-stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .mode-stat-row .acc {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+    }
+    .seg-btn { min-height: 44px; }
+
     @media (max-width: 780px) {
+      .match-board { grid-template-columns: 1fr; }
+      .flash-rate-row { grid-template-columns: 1fr; }
+      .tf-grid { grid-template-columns: 1fr; }
+      .btn { min-height: 44px; }
+      .btn-sm { min-height: 40px; }
       .stats-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .options-grid { grid-template-columns: 1fr; }
       .explain-grid { grid-template-columns: 1fr; }
@@ -978,6 +1283,14 @@
       <!-- 答题主区域 -->
       <div id="quizActiveArea">
         <div class="card quiz-card">
+          <div class="survival-hud" id="survivalHud">
+            <div class="life-hearts" id="survivalLives">❤️❤️❤️</div>
+            <div class="survival-timer-wrap">
+              <div class="timer-track"><div class="timer-fill" id="survivalTimerBar" style="width:100%;"></div></div>
+              <strong id="survivalTimerText" style="font-size:0.84rem;min-width:2.6em;text-align:right;font-variant-numeric:tabular-nums;">10s</strong>
+            </div>
+            <div style="font-size:0.84rem;font-weight:800;color:var(--primary);">得分：<span id="survivalScore">0</span></div>
+          </div>
           <div class="quiz-top-meta">
             <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
               <span class="tag tag-K" id="qTypeTag">汉字词</span>
@@ -1001,6 +1314,7 @@
           </div>
 
           <div class="options-grid" id="optionsGrid"></div>
+          <div id="specialModeStage" style="display:none;"></div>
 
           <div class="quiz-footer-bar" id="quizFooterBar">
             <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
@@ -1083,6 +1397,7 @@
           </div>
           <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
             <button class="btn btn-primary btn-sm" id="practiceNotebookBtn">专门重测错题/生词</button>
+            <button class="btn btn-sm" id="nbDueReviewBtn">📅 今日待复习闪卡</button>
             <button class="btn btn-sm" id="openSyncModalBtn">⇄ 同步到手机 / 导入</button>
             <button class="btn btn-sm" id="exportNotebookBtn" title="导出备份 JSON 文件">↓ 导出 JSON</button>
             <button class="btn btn-danger btn-sm" id="clearNotebookBtn">清空本子</button>
@@ -1108,12 +1423,56 @@
 
       <div>
         <span class="drawer-section-title">出题模式（切换后自动生成新洗牌队列）</span>
-        <div style="display:flex;flex-direction:column;gap:0.45rem;" id="modeSelectGroup">
+        <div style="display:flex;flex-direction:column;gap:0.45rem;max-height:290px;overflow-y:auto;padding-right:0.2rem;" id="modeSelectGroup">
           <button class="seg-btn active" data-mode="mixed" style="text-align:left;padding:0.65rem 0.85rem;">混合模式（默认 · 汉字/当字/片假名）</button>
           <button class="seg-btn" data-mode="K" style="text-align:left;padding:0.65rem 0.85rem;">纯汉字词读音（K 类）</button>
           <button class="seg-btn" data-mode="A" style="text-align:left;padding:0.65rem 0.85rem;">纯当字・文艺特殊读音（A 类）</button>
           <button class="seg-btn" data-mode="C" style="text-align:left;padding:0.65rem 0.85rem;">纯片假名外来语（C 类）</button>
           <button class="seg-btn" data-mode="reverse" style="text-align:left;padding:0.65rem 0.85rem;">反向模式（看释义/读音选汉字或片假名）</button>
+          <button class="seg-btn" data-mode="listen" style="text-align:left;padding:0.65rem 0.85rem;">🎧 听音辨词（听读音选词）</button>
+          <button class="seg-btn" data-mode="cloze" style="text-align:left;padding:0.65rem 0.85rem;">✏️ 例句填空（挖空语境选词）</button>
+          <button class="seg-btn" data-mode="exTrans" style="text-align:left;padding:0.65rem 0.85rem;">📖 例句翻译（看日文选中文译文）</button>
+          <button class="seg-btn" data-mode="spelling" style="text-align:left;padding:0.65rem 0.85rem;">⌨️ 读音拼写（打字输入假名）</button>
+          <button class="seg-btn" data-mode="kanaBuild" style="text-align:left;padding:0.65rem 0.85rem;">🧩 假名拼块（点选乱序假名块）</button>
+          <button class="seg-btn" data-mode="homograph" style="text-align:left;padding:0.65rem 0.85rem;">🔀 同形异读辨析（如 明日/運命/宇宙）</button>
+          <button class="seg-btn" data-mode="match" style="text-align:left;padding:0.65rem 0.85rem;">🃏 连连看（6 对词与读音/释义配对）</button>
+          <button class="seg-btn" data-mode="flashcard" style="text-align:left;padding:0.65rem 0.85rem;">🗂️ 闪卡自评（莱特纳 1/2/3/5 天）</button>
+          <button class="seg-btn" data-mode="survival" style="text-align:left;padding:0.65rem 0.85rem;">🔥 生存挑战（3 条命・倒计时・连击）</button>
+          <button class="seg-btn" data-mode="trueFalse" style="text-align:left;padding:0.65rem 0.85rem;">⚡ 是非判断（速刷读音/释义正误）</button>
+        </div>
+        <button class="btn btn-sm" id="startDueFlashcardBtn" type="button" style="width:100%;margin-top:0.5rem;">📅 开始今日待复习闪卡（0 词）</button>
+      </div>
+
+      <div>
+        <span class="drawer-section-title">多元玩法与错题毕业设置</span>
+        <div style="display:flex;flex-direction:column;gap:0.6rem;">
+          <label class="toggle-label">
+            <input type="checkbox" id="toggleLongVowelLenient" checked />
+            <span>拼写宽容长音「ー」与「う/お」互换</span>
+          </label>
+          <div>
+            <div style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:0.3rem;">生存挑战每题倒计时</div>
+            <div class="seg-group" id="survivalSecGroup">
+              <button class="seg-btn" data-sec="5">5 秒</button>
+              <button class="seg-btn active" data-sec="10">10 秒</button>
+              <button class="seg-btn" data-sec="15">15 秒</button>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:0.3rem;">错题重测「连对毕业」次数</div>
+            <div class="seg-group" id="graduateStreakGroup">
+              <button class="seg-btn" data-grad="2">2 次</button>
+              <button class="seg-btn active" data-grad="3">3 次</button>
+              <button class="seg-btn" data-grad="5">5 次</button>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.3rem;">
+              <span style="font-size:0.78rem;color:var(--text-secondary);">各模式累计正确率</span>
+              <button class="btn btn-ghost btn-sm" id="resetModeStatsBtn" type="button" style="min-height:28px;padding:0.15rem 0.45rem;font-size:0.72rem;">清零</button>
+            </div>
+            <div class="mode-stats-list" id="modeStatsPanel">暂无作答记录</div>
+          </div>
         </div>
       </div>
 
@@ -3525,7 +3884,9 @@
         STATE: "jp_lyrics_state_v1",
         NOTEBOOK: "jp_lyrics_notebook_v1",
         PREFS: "jp_lyrics_prefs_v1",
-        GIST_CFG: "jp_lyrics_gist_cfg_v1"
+        GIST_CFG: "jp_lyrics_gist_cfg_v1",
+        MODE_STATS: "jp_lyrics_mode_stats_v1",
+        FLASH_SRS: "jp_lyrics_flash_srs_v1"
       };
       const ROUND_SIZE = 50;
       const OPTION_KEYS = ["A", "B", "C", "D"];
@@ -3712,8 +4073,11 @@
       let prefs = Object.assign({
         theme: "light",
         fontSize: "md",
-        mode: "mixed", // mixed | K | A | C | reverse
+        mode: "mixed", // mixed | K | A | C | reverse | listen | cloze | exTrans | spelling | kanaBuild | homograph | match | flashcard | survival | trueFalse
         stemRuby: false,
+        longVowelLenient: true,
+        survivalSeconds: 10,
+        graduateStreak: 3,
         voiceName: "",
         voicePitch: 0.9,
         voiceRate: 0.9,
@@ -3723,22 +4087,123 @@
         localTtsSpeakerId: ""
       }, safeReadJSON(STORAGE_KEYS.PREFS, {}));
 
-      // notebook: { [wordId]: { wrongCount: number, star: boolean, lastAt: number } }
+      // notebook: { [wordId]: { wrongCount: number, star: boolean, lastAt: number, updatedAt: number, deleted?: boolean, correctStreak?: number } }
       let notebook = safeReadJSON(STORAGE_KEYS.NOTEBOOK, {});
+      // modeStats: { [modeKey]: { total: number, correct: number } }
+      let modeStats = safeReadJSON(STORAGE_KEYS.MODE_STATS, {});
+      // flashSrs: { [wordId]: { box: number, dueAt: number, lastAt: number } }
+      let flashSrs = safeReadJSON(STORAGE_KEYS.FLASH_SRS, {});
 
       let state = safeReadJSON(STORAGE_KEYS.STATE, null);
 
-      // 错题重测临时模式（不破坏主洗牌队列）
+      // 错题重测 / 今日复习临时模式（不破坏主洗牌队列）
       let notebookSession = null;
 
-      function getFilteredPool(mode) {
-        if (mode === "K" || mode === "A" || mode === "C") {
-          return vocabList.filter(v => v.type === mode);
+      // 生存挑战运行时状态
+      let survivalState = {
+        lives: 3,
+        score: 0,
+        timerId: null,
+        deadlineAt: 0,
+        remainingMs: 0,
+        paused: false
+      };
+
+      // 拼块与连连看临时交互状态（切换题目时自动重置）
+      let tempBuildState = { questionKey: "", pickedIndices: [] };
+      let tempMatchState = { questionKey: "", selectedLeftId: null, matchedIds: [], wrongCount: 0, rightOrder: [] };
+      let tempFlashState = { questionKey: "", revealed: false };
+
+      const LEITNER_DAYS = [1, 2, 3, 5];
+      const PURE_KANA_RE = /^[\u3040-\u309F\u30A0-\u30FFー・]+$/;
+      const SMALL_KANA_RE = /^[ぁぃぅぇぉゃゅょゎァィゥェォャュョヮ]$/;
+      const NON_CHOICE_KINDS = new Set(["spelling", "kanaBuild", "match", "flashcard", "trueFalse"]);
+      const ALL_KNOWN_QKINDS = new Set(["reading", "meaning", "reverse", "listen", "cloze", "exTrans", "spelling", "kanaBuild", "homograph", "match", "flashcard", "trueFalse"]);
+
+      function isPureKanaWord(word) {
+        return PURE_KANA_RE.test(String(word || "").trim());
+      }
+      function needsMeaningQuiz(item) {
+        if (!item) return false;
+        return item.word === item.reading || isPureKanaWord(item.word);
+      }
+      // 问题 B 修复：过滤空释义或「（待补充」开头的自定义生词
+      function hasValidMeaning(item) {
+        if (!item) return false;
+        const m = String(item.meaning || "").trim();
+        if (!m || m.startsWith("（待补充") || m.startsWith("(待补充")) return false;
+        return true;
+      }
+      function isActiveNotebookEntry(meta) {
+        return !!(meta && !meta.deleted && ((meta.wrongCount || 0) > 0 || meta.star));
+      }
+      function getEntryUpdatedAt(meta) {
+        if (!meta) return 0;
+        return Number(meta.updatedAt || meta.lastAt || 0);
+      }
+
+      /** 假名归一化：全角转半角、去空格、片假名转平假名、可选长音宽容（ー/う/お） */
+      function normalizeKana(str, lenientLongVowel = false) {
+        let s = String(str || "")
+          .replace(/[！-～]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+          .replace(/[\s　]+/g, "")
+          .trim();
+        // 片假名统一转为平假名
+        s = s.replace(/[\u30A1-\u30F6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+        if (lenientLongVowel) {
+          // 宽容度：将长音符号 ー 以及常见长音延展 う/お 统一折叠为 ー
+          s = s.replace(/ー/g, "う").replace(/([おこそとのほもよろごぞどぼぽ])お/g, "$1う").replace(/う+/g, "う");
         }
-        return vocabList.slice();
+        return s;
+      }
+
+      /** 把读音拆为假名块（拗音如「きゃ」合为 1 块） */
+      function splitKanaMoraBlocks(reading) {
+        const chars = Array.from(String(reading || "").replace(/[\s　]+/g, ""));
+        const blocks = [];
+        for (let i = 0; i < chars.length; i++) {
+          const ch = chars[i];
+          if (blocks.length > 0 && SMALL_KANA_RE.test(ch)) {
+            blocks[blocks.length - 1] += ch;
+          } else {
+            blocks.push(ch);
+          }
+        }
+        return blocks;
+      }
+
+      /** 例句挖空：只匹配 example 中「word{reading}」原样或纯假名词原样 */
+      function buildClozeSentence(item) {
+        if (!item || !item.example) return null;
+        const ex = item.example;
+        const exactToken = `${item.word}{${item.reading}}`;
+        if (ex.includes(exactToken)) {
+          return ex.replace(exactToken, "＿＿＿");
+        }
+        if (isPureKanaWord(item.word) && ex.includes(item.word)) {
+          return ex.replace(item.word, "＿＿＿");
+        }
+        return null;
+      }
+
+      /** 同形异读词组缓存（同一个 word 有 >= 2 个不同 reading） */
+      function getHomographMap() {
+        const map = new Map();
+        vocabList.forEach(v => {
+          if (!map.has(v.word)) map.set(v.word, []);
+          map.get(v.word).push(v);
+        });
+        const multi = new Map();
+        map.forEach((arr, word) => {
+          const uniqReadings = new Set(arr.map(x => x.reading));
+          if (uniqReadings.size >= 2) multi.set(word, arr);
+        });
+        return multi;
       }
 
       function savePrefs() { safeWriteJSON(STORAGE_KEYS.PREFS, prefs); }
+      function saveModeStats() { safeWriteJSON(STORAGE_KEYS.MODE_STATS, modeStats); }
+      function saveFlashSrs() { safeWriteJSON(STORAGE_KEYS.FLASH_SRS, flashSrs); }
       function saveNotebook(skipCloud = false) {
         safeWriteJSON(STORAGE_KEYS.NOTEBOOK, notebook);
         if (!skipCloud) scheduleGistAutoSync();
@@ -3749,14 +4214,365 @@
         if (!skipCloud) scheduleGistAutoSync();
       }
 
-      function initNewDeck(mode, resetRoundNumber = true) {
+      function recordModeStat(modeKey, isCorrect) {
+        if (!modeKey) return;
+        if (!modeStats[modeKey]) modeStats[modeKey] = { total: 0, correct: 0 };
+        modeStats[modeKey].total += 1;
+        if (isCorrect) modeStats[modeKey].correct += 1;
+        saveModeStats();
+      }
+
+      function getDueFlashcardIds() {
+        const now = Date.now();
+        return Object.entries(flashSrs)
+          .filter(([id, s]) => vocabMap.has(id) && s && Number(s.dueAt || 0) <= now)
+          .sort((a, b) => Number(a[1].dueAt || 0) - Number(b[1].dueAt || 0))
+          .map(([id]) => id);
+      }
+
+      function scheduleFlashcard(id, grade) {
+        const now = Date.now();
+        const DAY_MS = 24 * 60 * 60 * 1000;
+        const cur = flashSrs[id] || { box: 0, dueAt: now, lastAt: now };
+        let nextBox = cur.box || 0;
+        let days = 0;
+        if (grade === "know") {
+          nextBox = Math.min(LEITNER_DAYS.length - 1, nextBox + 1);
+          days = LEITNER_DAYS[nextBox];
+        } else if (grade === "fuzzy") {
+          nextBox = Math.max(0, nextBox);
+          days = 1;
+        } else {
+          nextBox = 0;
+          days = 0;
+        }
+        flashSrs[id] = { box: nextBox, dueAt: now + days * DAY_MS, lastAt: now };
+        saveFlashSrs();
+        updateDueBadge();
+        return { box: nextBox, days };
+      }
+
+      function updateDueBadge() {
+        const count = getDueFlashcardIds().length;
+        const btn1 = document.getElementById("startDueFlashcardBtn");
+        if (btn1) btn1.textContent = `📅 开始今日待复习闪卡（${count} 词）`;
+        const btn2 = document.getElementById("nbDueReviewBtn");
+        if (btn2) btn2.textContent = count > 0 ? `📅 今日待复习 (${count})` : "📅 今日待复习闪卡";
+      }
+
+      /* -------------------- 标准 4 选 1 辅助器 -------------------- */
+      function buildFourOptions(target, labelFn, extraFilter) {
+        const sameTypePool = vocabList.filter(v => v.id !== target.id && v.type === target.type && (!extraFilter || extraFilter(v)));
+        const fallbackPool = vocabList.filter(v => v.id !== target.id && (!extraFilter || extraFilter(v)));
+        const usedLabels = new Set([labelFn(target)]);
+        const chosen = [target];
+        const sortedSame = shuffleArray(sameTypePool).sort((a, b) =>
+          Math.abs(a.reading.length - target.reading.length) - Math.abs(b.reading.length - target.reading.length)
+        );
+        const candidates = sortedSame.concat(shuffleArray(fallbackPool));
+        for (const cand of candidates) {
+          if (chosen.length >= 4) break;
+          const lbl = labelFn(cand);
+          if (!lbl || usedLabels.has(lbl)) continue;
+          if (chosen.some(c => c.id === cand.id || c.word === cand.word)) continue;
+          usedLabels.add(lbl);
+          chosen.push(cand);
+        }
+        return shuffleArray(chosen).map(v => v.id);
+      }
+
+      /* -------------------- 独立模式定义对象 QUIZ_MODES -------------------- */
+      function makeChoiceMode(id, label, desc, filterFn, qKindFn, labelFn) {
+        return {
+          label,
+          desc,
+          filterPool: filterFn || (() => true),
+          generate(target) {
+            const qKind = qKindFn ? qKindFn(target) : id;
+            const requireMeaning = (qKind === "meaning" || qKind === "reverse");
+            const optIds = buildFourOptions(target, v => labelFn(v, qKind), requireMeaning ? hasValidMeaning : null);
+            return { targetId: target.id, optionIds: optIds, qKind, selectedId: null, isCorrect: null, extra: null };
+          },
+          render: null, // 由通用 4 选 1 渲染分支处理
+          check(q, optId) { return optId === q.targetId; }
+        };
+      }
+
+      const QUIZ_MODES = {
+        mixed: makeChoiceMode("mixed", "混合模式", "汉字/当字/片假名混合",
+          v => true,
+          t => (t.type === "C" || needsMeaningQuiz(t)) ? (hasValidMeaning(t) ? "meaning" : "reading") : "reading",
+          (v, qk) => qk === "meaning" ? v.meaning : v.reading
+        ),
+        K: makeChoiceMode("K", "纯汉字词", "K 类高频汉字词读音",
+          v => v.type === "K",
+          t => needsMeaningQuiz(t) && hasValidMeaning(t) ? "meaning" : "reading",
+          (v, qk) => qk === "meaning" ? v.meaning : v.reading
+        ),
+        A: makeChoiceMode("A", "纯当字/特殊", "A 类当字与文艺读音",
+          v => v.type === "A",
+          t => needsMeaningQuiz(t) && hasValidMeaning(t) ? "meaning" : "reading",
+          (v, qk) => qk === "meaning" ? v.meaning : v.reading
+        ),
+        C: makeChoiceMode("C", "纯片假名", "C 类外来语选中文释义",
+          v => v.type === "C" && hasValidMeaning(v),
+          () => "meaning",
+          v => v.meaning
+        ),
+        reverse: makeChoiceMode("reverse", "反向读写模式", "看中文释义选日语词",
+          v => hasValidMeaning(v),
+          () => "reverse",
+          v => v.word
+        ),
+        listen: {
+          label: "听音辨词",
+          desc: "播放读音，选择对应汉字/假名词",
+          filterPool: () => true,
+          generate(target) {
+            return {
+              targetId: target.id,
+              optionIds: buildFourOptions(target, v => v.word),
+              qKind: "listen",
+              selectedId: null,
+              isCorrect: null,
+              extra: null
+            };
+          },
+          render: null,
+          check(q, optId) { return optId === q.targetId; }
+        },
+        cloze: {
+          label: "例句填空",
+          desc: "把例句中的目标词挖空，选出正确词",
+          filterPool: v => !!buildClozeSentence(v),
+          generate(target) {
+            const clozeText = buildClozeSentence(target);
+            if (!clozeText) {
+              // 找不到可挖位置的词条自动回退普通题
+              return QUIZ_MODES.mixed.generate(target);
+            }
+            const showReading = !isPureKanaWord(target.word) && target.type !== "C" && Math.random() < 0.35;
+            return {
+              targetId: target.id,
+              optionIds: buildFourOptions(target, v => showReading ? v.reading : v.word),
+              qKind: "cloze",
+              selectedId: null,
+              isCorrect: null,
+              extra: { clozeType: showReading ? "reading" : "word" }
+            };
+          },
+          render: null,
+          check(q, optId) { return optId === q.targetId; }
+        },
+        exTrans: {
+          label: "例句翻译",
+          desc: "给出日语例句（带振假名），选中文译文",
+          filterPool: v => !!(v.example && v.exampleZh),
+          generate(target) {
+            if (!target.example || !target.exampleZh) return QUIZ_MODES.mixed.generate(target);
+            return {
+              targetId: target.id,
+              optionIds: buildFourOptions(target, v => v.exampleZh, v => !!v.exampleZh),
+              qKind: "exTrans",
+              selectedId: null,
+              isCorrect: null,
+              extra: null
+            };
+          },
+          render: null,
+          check(q, optId) { return optId === q.targetId; }
+        },
+        spelling: {
+          label: "读音拼写",
+          desc: "看词输入假名读音（支持长音宽容与首字提示）",
+          filterPool: v => !isPureKanaWord(v.word) && v.type !== "C",
+          generate(target) {
+            if (isPureKanaWord(target.word) || target.type === "C") {
+              return QUIZ_MODES.mixed.generate(target);
+            }
+            return {
+              targetId: target.id,
+              optionIds: [target.id],
+              qKind: "spelling",
+              selectedId: null,
+              isCorrect: null,
+              extra: { input: "", usedHint: false, halfCredit: false }
+            };
+          },
+          render(q, session, target) { renderSpellingStage(q, session, target); },
+          check(q, inputText) {
+            const target = vocabMap.get(q.targetId);
+            if (!target) return false;
+            const normUser = normalizeKana(inputText, !!prefs.longVowelLenient);
+            const normAns = normalizeKana(target.reading, !!prefs.longVowelLenient);
+            return !!normUser && normUser === normAns;
+          }
+        },
+        kanaBuild: {
+          label: "假名拼块",
+          desc: "点选乱序假名块拼出正确读音（拗音算一块）",
+          filterPool: v => splitKanaMoraBlocks(v.reading).length >= 2,
+          generate(target) {
+            const blocks = splitKanaMoraBlocks(target.reading);
+            if (blocks.length < 2) return QUIZ_MODES.mixed.generate(target);
+            // 增加 1-2 个随机干扰假名块增加区分度
+            const distractors = [];
+            const extraChars = ["あ", "い", "う", "え", "お", "か", "き", "く", "さ", "し", "た", "て", "な", "に", "は", "ま", "ら", "ん", "ー"];
+            const pool = shuffleArray(extraChars);
+            for (const ch of pool) {
+              if (distractors.length >= 2) break;
+              if (!blocks.includes(ch)) distractors.push(ch);
+            }
+            const tiles = shuffleArray(blocks.concat(distractors));
+            return {
+              targetId: target.id,
+              optionIds: [target.id],
+              qKind: "kanaBuild",
+              selectedId: null,
+              isCorrect: null,
+              extra: { tiles, built: "" }
+            };
+          },
+          render(q, session, target) { renderKanaBuildStage(q, session, target); },
+          check(q, builtStr) {
+            const target = vocabMap.get(q.targetId);
+            return !!target && normalizeKana(builtStr, false) === normalizeKana(target.reading, false);
+          }
+        },
+        homograph: {
+          label: "同形异读",
+          desc: "同词多音（如 明日/運命/宇宙/時代），结合例句选读法",
+          filterPool: v => getHomographMap().has(v.word),
+          generate(target) {
+            const hm = getHomographMap();
+            const siblings = hm.get(target.word) || [target];
+            const chosen = siblings.slice(0, 4);
+            const usedReadings = new Set(chosen.map(v => v.reading));
+            const fallback = shuffleArray(vocabList.filter(v => v.id !== target.id && !usedReadings.has(v.reading)));
+            for (const cand of fallback) {
+              if (chosen.length >= 4) break;
+              if (usedReadings.has(cand.reading)) continue;
+              usedReadings.add(cand.reading);
+              chosen.push(cand);
+            }
+            return {
+              targetId: target.id,
+              optionIds: shuffleArray(chosen).map(v => v.id),
+              qKind: "homograph",
+              selectedId: null,
+              isCorrect: null,
+              extra: null
+            };
+          },
+          render: null,
+          check(q, optId) { return optId === q.targetId; }
+        },
+        match: {
+          label: "连连看",
+          desc: "每题 6 对，左列词、右列读音或释义",
+          filterPool: v => hasValidMeaning(v),
+          generate(target) {
+            const pool = shuffleArray(vocabList.filter(v => v.id !== target.id && hasValidMeaning(v)));
+            const pairs = [target.id];
+            const usedWords = new Set([target.word]);
+            for (const cand of pool) {
+              if (pairs.length >= 6) break;
+              if (usedWords.has(cand.word)) continue;
+              usedWords.add(cand.word);
+              pairs.push(cand.id);
+            }
+            const rightKind = (target.type === "C" || Math.random() < 0.5) ? "meaning" : "reading";
+            return {
+              targetId: target.id,
+              optionIds: pairs,
+              qKind: "match",
+              selectedId: null,
+              isCorrect: null,
+              extra: { rightKind, wrongTries: 0 }
+            };
+          },
+          render(q, session, target) { renderMatchStage(q, session, target); },
+          check(q, wrongTries) { return wrongTries === 0; }
+        },
+        flashcard: {
+          label: "闪卡自评",
+          desc: "莱特纳盒子（1/2/3/5 天）安排复习",
+          filterPool: () => true,
+          generate(target) {
+            return {
+              targetId: target.id,
+              optionIds: [target.id],
+              qKind: "flashcard",
+              selectedId: null,
+              isCorrect: null,
+              extra: { grade: null }
+            };
+          },
+          render(q, session, target) { renderFlashcardStage(q, session, target); },
+          check(q, grade) { return grade === "know"; }
+        },
+        survival: {
+          label: "生存挑战",
+          desc: "3 条命、倒计时、连击加分",
+          filterPool: () => true,
+          generate(target) {
+            const baseQ = QUIZ_MODES.mixed.generate(target);
+            baseQ.extra = { survival: true };
+            return baseQ;
+          },
+          render: null,
+          check(q, optId) { return optId === q.targetId; }
+        },
+        trueFalse: {
+          label: "是非判断",
+          desc: "速刷模式：判断给出的读音/释义是否正确",
+          filterPool: v => hasValidMeaning(v),
+          generate(target) {
+            const truth = Math.random() < 0.5;
+            const askKind = (target.type === "C" || needsMeaningQuiz(target)) ? "meaning" : (Math.random() < 0.5 ? "reading" : "meaning");
+            let claimText = askKind === "meaning" ? target.meaning : target.reading;
+            let distractorId = null;
+            if (!truth) {
+              const candPool = shuffleArray(vocabList.filter(v => v.id !== target.id && (askKind === "meaning" ? hasValidMeaning(v) : true)));
+              const pick = candPool.find(v => (askKind === "meaning" ? v.meaning : v.reading) !== claimText);
+              if (pick) {
+                claimText = askKind === "meaning" ? pick.meaning : pick.reading;
+                distractorId = pick.id;
+              }
+            }
+            return {
+              targetId: target.id,
+              optionIds: distractorId ? [target.id, distractorId] : [target.id],
+              qKind: "trueFalse",
+              selectedId: null,
+              isCorrect: null,
+              extra: { tfTruth: truth, tfKind: askKind, tfClaim: claimText, tfPick: null }
+            };
+          },
+          render(q, session, target) { renderTrueFalseStage(q, session, target); },
+          check(q, userSaysTrue) { return !!(q.extra && userSaysTrue === q.extra.tfTruth); }
+        }
+      };
+
+      function getFilteredPool(mode) {
+        const def = QUIZ_MODES[mode];
+        if (!def) return vocabList.slice();
+        const filtered = vocabList.filter(def.filterPool);
+        return filtered.length > 0 ? filtered : vocabList.slice();
+      }
+
+      function initNewDeck(mode, resetRoundNumber = true, preserveRoundNumber = false) {
+        stopSurvivalTimer();
+        survivalState.lives = 3;
+        survivalState.score = 0;
         const pool = getFilteredPool(mode);
         const ids = shuffleArray(pool.map(v => v.id));
+        const nextRound = resetRoundNumber ? 1 : (preserveRoundNumber ? (state?.roundNumber || 1) : ((state?.roundNumber || 0) + 1));
         state = {
           mode,
           deckQueue: ids,
           deckCursor: 0,
-          roundNumber: resetRoundNumber ? 1 : ((state?.roundNumber || 0) + 1),
+          roundNumber: nextRound,
           currentRoundItems: [],
           currentIndex: 0,
           streak: 0,
@@ -3767,6 +4583,11 @@
       }
 
       function buildNextRound() {
+        stopSurvivalTimer();
+        if (state.mode === "survival") {
+          survivalState.lives = 3;
+          survivalState.score = 0;
+        }
         const poolSize = state.deckQueue.length;
         if (poolSize === 0) {
           state.currentRoundItems = [];
@@ -3777,7 +4598,6 @@
         }
         const remaining = poolSize - state.deckCursor;
         if (remaining <= 0) {
-          // 整库已刷完：开启新一轮全库随机洗牌
           const pool = getFilteredPool(state.mode);
           state.deckQueue = shuffleArray(pool.map(v => v.id));
           state.deckCursor = 0;
@@ -3793,69 +4613,14 @@
         saveState();
       }
 
-      const PURE_KANA_RE = /^[\u3040-\u309F\u30A0-\u30FFー・]+$/;
-      function isPureKanaWord(word) {
-        return PURE_KANA_RE.test(String(word || "").trim());
-      }
-      function needsMeaningQuiz(item) {
-        if (!item) return false;
-        return item.word === item.reading || isPureKanaWord(item.word);
-      }
-
       /**
-       * 生成单道选择题（保证 4 个选项的显示标签两两不同、无重复干扰项）
+       * 生成单道题目（根据 QUIZ_MODES 注册表分发，保证 4 选 1 选项两两不同）
        */
       function generateQuestion(targetId, mode) {
         const target = vocabMap.get(targetId);
         if (!target) return null;
-
-        let qKind = "reading"; // reading | meaning | reverse
-        if (mode === "reverse") {
-          qKind = "reverse";
-        } else if (target.type === "C" || needsMeaningQuiz(target)) {
-          qKind = "meaning";
-        } else {
-          qKind = "reading";
-        }
-
-        // 优先从同类别、读音长度接近的词条中选取干扰项
-        const sameTypePool = vocabList.filter(v => v.id !== target.id && v.type === target.type);
-        const fallbackPool = vocabList.filter(v => v.id !== target.id);
-
-        const getLabel = (v) => {
-          if (qKind === "reading") return v.reading;
-          if (qKind === "meaning") return v.meaning;
-          return v.word;
-        };
-
-        const usedLabels = new Set([getLabel(target)]);
-        const chosen = [target];
-
-        // 相似长度优先排序（增加干扰性）
-        const sortedSame = shuffleArray(sameTypePool).sort((a, b) => {
-          const da = Math.abs(a.reading.length - target.reading.length);
-          const db = Math.abs(b.reading.length - target.reading.length);
-          return da - db;
-        });
-        const candidates = sortedSame.concat(shuffleArray(fallbackPool));
-
-        for (const cand of candidates) {
-          if (chosen.length >= 4) break;
-          const lbl = getLabel(cand);
-          if (!lbl || usedLabels.has(lbl)) continue;
-          if (chosen.some(c => c.id === cand.id || c.word === cand.word)) continue;
-          usedLabels.add(lbl);
-          chosen.push(cand);
-        }
-
-        const shuffledOptions = shuffleArray(chosen).map(v => v.id);
-        return {
-          targetId: target.id,
-          optionIds: shuffledOptions,
-          qKind,
-          selectedId: null,
-          isCorrect: null
-        };
+        const def = QUIZ_MODES[mode] || QUIZ_MODES.mixed;
+        return def.generate(target);
       }
 
       function ensureValidState() {
@@ -3863,7 +4628,7 @@
           initNewDeck(prefs.mode || "mixed", true);
           return;
         }
-        // 清理可能不存在的旧 ID
+        if (!QUIZ_MODES[state.mode]) state.mode = "mixed";
         const validQueue = state.deckQueue.filter(id => vocabMap.has(id));
         if (validQueue.length === 0) {
           initNewDeck(prefs.mode || "mixed", true);
@@ -3875,10 +4640,13 @@
           .filter(q => q && vocabMap.has(q.targetId))
           .map(q => {
             const t = vocabMap.get(q.targetId);
-            const hasBadOpt = !Array.isArray(q.optionIds) || q.optionIds.length < 2 || q.optionIds.some(oid => !vocabMap.has(oid));
-            if (hasBadOpt || (q.selectedId === null && q.qKind === "reading" && needsMeaningQuiz(t))) {
+            const unknownKind = !ALL_KNOWN_QKINDS.has(q.qKind);
+            const isNonChoice = NON_CHOICE_KINDS.has(q.qKind);
+            const hasBadOpt = !isNonChoice && (!Array.isArray(q.optionIds) || q.optionIds.length < 2 || q.optionIds.some(oid => !vocabMap.has(oid)));
+            if (unknownKind || hasBadOpt || (q.selectedId === null && q.qKind === "reading" && needsMeaningQuiz(t))) {
               return generateQuestion(q.targetId, state.mode) || q;
             }
+            if (q.extra === undefined) q.extra = null;
             return q;
           });
         if (state.currentRoundItems.length === 0) {
@@ -6145,8 +6913,400 @@
         K: "纯汉字词",
         A: "纯当字/特殊",
         C: "纯片假名",
-        reverse: "反向读写模式"
+        reverse: "反向读写模式",
+        listen: "听音辨词",
+        cloze: "例句填空",
+        exTrans: "例句翻译",
+        spelling: "读音拼写",
+        kanaBuild: "假名拼块",
+        homograph: "同形异读",
+        match: "连连看",
+        flashcard: "闪卡自评",
+        survival: "生存挑战",
+        trueFalse: "是非判断"
       };
+
+      /* -------------------- 生存模式倒计时（切后台自动暂停） -------------------- */
+      function stopSurvivalTimer() {
+        if (survivalState.timerId) {
+          clearInterval(survivalState.timerId);
+          survivalState.timerId = null;
+        }
+        survivalState.paused = false;
+      }
+
+      function updateSurvivalHudUI(remMs, totalMs) {
+        const livesEl = document.getElementById("survivalLives");
+        const barEl = document.getElementById("survivalTimerBar");
+        const textEl = document.getElementById("survivalTimerText");
+        const scoreEl = document.getElementById("survivalScore");
+        if (livesEl) {
+          const hearts = "❤️".repeat(Math.max(0, survivalState.lives)) + "🖤".repeat(Math.max(0, 3 - survivalState.lives));
+          livesEl.textContent = hearts;
+        }
+        if (scoreEl) scoreEl.textContent = survivalState.score;
+        const pct = totalMs > 0 ? Math.max(0, Math.min(100, (remMs / totalMs) * 100)) : 0;
+        if (barEl) {
+          barEl.style.width = pct + "%";
+          barEl.className = "timer-fill" + (pct <= 25 ? " danger" : (pct <= 50 ? " warn" : ""));
+        }
+        if (textEl) textEl.textContent = `${Math.max(0, Math.ceil(remMs / 1000))}s`;
+      }
+
+      function startSurvivalTimer(q) {
+        stopSurvivalTimer();
+        const totalMs = (Number(prefs.survivalSeconds) || 10) * 1000;
+        survivalState.remainingMs = totalMs;
+        survivalState.deadlineAt = Date.now() + totalMs;
+        survivalState.paused = document.hidden;
+        updateSurvivalHudUI(totalMs, totalMs);
+
+        survivalState.timerId = setInterval(() => {
+          if (document.hidden || survivalState.paused) return;
+          const rem = survivalState.deadlineAt - Date.now();
+          survivalState.remainingMs = Math.max(0, rem);
+          updateSurvivalHudUI(survivalState.remainingMs, totalMs);
+          if (rem <= 0) {
+            stopSurvivalTimer();
+            finalizeQuestionResult(q, false, "__TIMEOUT__", null, "超时！已计入错题本");
+          }
+        }, 100);
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (!survivalState.timerId) return;
+        if (document.hidden) {
+          survivalState.remainingMs = Math.max(0, survivalState.deadlineAt - Date.now());
+          survivalState.paused = true;
+        } else {
+          survivalState.deadlineAt = Date.now() + survivalState.remainingMs;
+          survivalState.paused = false;
+        }
+      });
+
+      /* -------------------- 统一作答结算（含统计、连对毕业与生存扣命） -------------------- */
+      function finalizeQuestionResult(q, isCorrect, selectedToken, extraUpdate, customBanner) {
+        const session = getActiveSession();
+        if (!q || q.selectedId !== null) return;
+        stopSurvivalTimer();
+        q.selectedId = selectedToken;
+        q.isCorrect = !!isCorrect;
+        if (extraUpdate && typeof extraUpdate === "object") {
+          q.extra = Object.assign({}, q.extra || {}, extraUpdate);
+        }
+
+        const isHalf = !!(q.extra && q.extra.halfCredit);
+        const statKey = notebookSession ? (session.mode || state.mode) : state.mode;
+        recordModeStat(statKey, q.isCorrect && !isHalf);
+
+        if (q.isCorrect) {
+          session.streak = (session.streak || 0) + 1;
+          if (statKey === "survival") {
+            survivalState.score += 10 + Math.min(20, (session.streak - 1) * 2);
+          }
+          if (notebookSession && notebookSession.isWrongPractice) {
+            handleCorrectInNotebook(q.targetId);
+          }
+        } else {
+          session.streak = 0;
+          recordWrongWord(q.targetId);
+          if (statKey === "survival") {
+            survivalState.lives = Math.max(0, survivalState.lives - 1);
+            if (survivalState.lives <= 0) {
+              session.roundFinished = true;
+              showToast("生命耗尽，挑战结束！");
+            }
+          }
+        }
+        if (customBanner) q.extra = Object.assign({}, q.extra || {}, { customBanner });
+        if (!notebookSession) saveState();
+        renderQuizView();
+      }
+
+      /* -------------------- 非选择题专用渲染器 -------------------- */
+      function renderSpellingStage(q, session, target) {
+        const stage = document.getElementById("specialModeStage");
+        const isAnswered = q.selectedId !== null;
+        const extra = q.extra || {};
+        const firstBlock = splitKanaMoraBlocks(target.reading)[0] || target.reading.slice(0, 1);
+
+        if (isAnswered) {
+          stage.innerHTML = `
+            <div class="spelling-box">
+              <div style="text-align:center;font-size:0.95rem;color:var(--text-secondary);">
+                你的输入：<strong>${escapeHtml(extra.input || "（空）")}</strong> · 正确读音：<strong style="color:var(--correct);">${escapeHtml(target.reading)}</strong>
+                ${extra.halfCredit ? `<span class="spelling-hint-pill" style="margin-left:0.4rem;">使用提示 · 半对</span>` : ""}
+              </div>
+            </div>`;
+          return;
+        }
+
+        stage.innerHTML = `
+          <div class="spelling-box">
+            <div class="spelling-input-row">
+              <input type="text" class="input spelling-input" id="spellingInput" autocomplete="off" autocapitalize="none" placeholder="请输入假名读音（平/片假名均可）" value="${escapeHtml(extra.input || "")}" />
+              <button class="btn btn-primary" id="spellingSubmitBtn" type="button">提交</button>
+            </div>
+            <div style="display:flex;justify-content:center;align-items:center;gap:0.65rem;flex-wrap:wrap;">
+              <button class="btn btn-sm" id="spellingHintBtn" type="button">💡 提示首字（算半对）</button>
+              ${extra.usedHint ? `<span class="spelling-hint-pill">提示：${escapeHtml(firstBlock)}…</span>` : ""}
+              <span style="font-size:0.78rem;color:var(--text-muted);">长音宽容：${prefs.longVowelLenient ? "已开启" : "已关闭"}</span>
+            </div>
+          </div>`;
+
+        const inputEl = document.getElementById("spellingInput");
+        const submit = () => {
+          const val = inputEl.value.trim();
+          if (!val) { showToast("请先输入假名读音"); return; }
+          const ok = QUIZ_MODES.spelling.check(q, val);
+          const half = ok && !!extra.usedHint;
+          finalizeQuestionResult(q, ok, ok ? q.targetId : "__SPELL_WRONG__", { input: val, usedHint: !!extra.usedHint, halfCredit: half },
+            ok ? (half ? "✓ 回答正确（使用提示，计半对）" : "✓ 拼写正确！") : `✗ 正确读音为「${target.reading}」`
+          );
+        };
+        document.getElementById("spellingSubmitBtn").onclick = submit;
+        inputEl.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && !e.isComposing) {
+            e.preventDefault();
+            submit();
+          }
+        });
+        document.getElementById("spellingHintBtn").onclick = () => {
+          q.extra = Object.assign({}, q.extra || {}, { usedHint: true, input: inputEl.value });
+          renderSpellingStage(q, session, target);
+          document.getElementById("spellingInput")?.focus();
+        };
+        setTimeout(() => inputEl.focus(), 30);
+      }
+
+      function renderKanaBuildStage(q, session, target) {
+        const stage = document.getElementById("specialModeStage");
+        const isAnswered = q.selectedId !== null;
+        const extra = q.extra || {};
+        const tiles = Array.isArray(extra.tiles) && extra.tiles.length ? extra.tiles : splitKanaMoraBlocks(target.reading);
+        const qKey = `${session.currentIndex}|${q.targetId}`;
+        if (tempBuildState.questionKey !== qKey) {
+          tempBuildState = { questionKey: qKey, pickedIndices: [] };
+        }
+        const builtStr = tempBuildState.pickedIndices.map(i => tiles[i]).join("");
+
+        if (isAnswered) {
+          stage.innerHTML = `<div style="text-align:center;font-size:0.96rem;color:var(--text-secondary);">你的拼块：<strong>${escapeHtml(extra.built || "—")}</strong> · 正确读音：<strong style="color:var(--correct);">${escapeHtml(target.reading)}</strong></div>`;
+          return;
+        }
+
+        stage.innerHTML = `
+          <div>
+            <div class="tile-answer-bar" id="tileAnswerBar">
+              ${tempBuildState.pickedIndices.length
+                ? tempBuildState.pickedIndices.map((ti, pos) => `<button type="button" class="kana-tile in-answer js-remove-tile" data-pos="${pos}">${escapeHtml(tiles[ti])}</button>`).join("")
+                : `<span style="font-size:0.84rem;color:var(--text-muted);">点击下方假名块拼出「${escapeHtml(target.word)}」的读音</span>`
+              }
+            </div>
+            <div class="tile-pool">
+              ${tiles.map((ch, idx) => `<button type="button" class="kana-tile js-pick-tile" data-idx="${idx}" ${tempBuildState.pickedIndices.includes(idx) ? "disabled" : ""}>${escapeHtml(ch)}</button>`).join("")}
+            </div>
+            <div style="display:flex;justify-content:center;gap:0.6rem;flex-wrap:wrap;">
+              <button class="btn btn-sm" id="tileClearBtn" type="button">清空重拼</button>
+              <button class="btn btn-primary" id="tileSubmitBtn" type="button">确认提交</button>
+            </div>
+          </div>`;
+
+        stage.querySelectorAll(".js-pick-tile").forEach(btn => {
+          btn.onclick = () => {
+            tempBuildState.pickedIndices.push(Number(btn.dataset.idx));
+            renderKanaBuildStage(q, session, target);
+          };
+        });
+        stage.querySelectorAll(".js-remove-tile").forEach(btn => {
+          btn.onclick = () => {
+            tempBuildState.pickedIndices.splice(Number(btn.dataset.pos), 1);
+            renderKanaBuildStage(q, session, target);
+          };
+        });
+        document.getElementById("tileClearBtn").onclick = () => {
+          tempBuildState.pickedIndices = [];
+          renderKanaBuildStage(q, session, target);
+        };
+        document.getElementById("tileSubmitBtn").onclick = () => {
+          if (!builtStr) { showToast("请先点选假名块"); return; }
+          const ok = QUIZ_MODES.kanaBuild.check(q, builtStr);
+          finalizeQuestionResult(q, ok, ok ? q.targetId : "__TILE_WRONG__", { built: builtStr },
+            ok ? "✓ 拼块正确！" : `✗ 正确读音为「${target.reading}」`
+          );
+        };
+      }
+
+      function renderMatchStage(q, session, target) {
+        const stage = document.getElementById("specialModeStage");
+        const isAnswered = q.selectedId !== null;
+        const extra = q.extra || {};
+        const rightKind = extra.rightKind || "reading";
+        const pairIds = (q.optionIds || []).filter(id => vocabMap.has(id));
+        const qKey = `${session.currentIndex}|${q.targetId}|${pairIds.length}`;
+        if (tempMatchState.questionKey !== qKey) {
+          tempMatchState = {
+            questionKey: qKey,
+            selectedLeftId: null,
+            matchedIds: [],
+            wrongCount: 0,
+            rightOrder: shuffleArray(pairIds)
+          };
+        }
+
+        if (isAnswered) {
+          const wt = Number(extra.wrongTries || 0);
+          stage.innerHTML = `<div style="text-align:center;font-size:0.95rem;color:var(--text-secondary);">本组 ${pairIds.length} 对配对完成！错配次数：<strong style="color:${wt === 0 ? "var(--correct)" : "var(--amber)"};">${wt}</strong></div>`;
+          return;
+        }
+
+        stage.innerHTML = `
+          <div style="font-size:0.82rem;color:var(--text-muted);text-align:center;margin-bottom:0.6rem;">
+            已配对 ${tempMatchState.matchedIds.length} / ${pairIds.length} 对 · 错配 ${tempMatchState.wrongCount} 次
+          </div>
+          <div class="match-board">
+            <div class="match-col">
+              ${pairIds.map(id => {
+                const it = vocabMap.get(id);
+                const matched = tempMatchState.matchedIds.includes(id);
+                const sel = tempMatchState.selectedLeftId === id;
+                return `<button type="button" class="match-card js-match-left ${matched ? "matched" : ""} ${sel ? "selected" : ""}" data-id="${escapeHtml(id)}" ${matched ? "disabled" : ""}>${escapeHtml(it.word)}</button>`;
+              }).join("")}
+            </div>
+            <div class="match-col">
+              ${tempMatchState.rightOrder.map(id => {
+                const it = vocabMap.get(id);
+                const matched = tempMatchState.matchedIds.includes(id);
+                const text = rightKind === "meaning" ? it.meaning : it.reading;
+                return `<button type="button" class="match-card js-match-right ${matched ? "matched" : ""}" data-id="${escapeHtml(id)}" ${matched ? "disabled" : ""}>${escapeHtml(text)}</button>`;
+              }).join("")}
+            </div>
+          </div>`;
+
+        stage.querySelectorAll(".js-match-left").forEach(btn => {
+          btn.onclick = () => {
+            tempMatchState.selectedLeftId = btn.dataset.id;
+            renderMatchStage(q, session, target);
+          };
+        });
+        stage.querySelectorAll(".js-match-right").forEach(btn => {
+          btn.onclick = () => {
+            const leftId = tempMatchState.selectedLeftId;
+            if (!leftId) { showToast("请先点选左侧的日语词"); return; }
+            const rightId = btn.dataset.id;
+            if (leftId === rightId) {
+              tempMatchState.matchedIds.push(leftId);
+              tempMatchState.selectedLeftId = null;
+              if (tempMatchState.matchedIds.length >= pairIds.length) {
+                const ok = tempMatchState.wrongCount === 0;
+                finalizeQuestionResult(q, ok, ok ? q.targetId : "__MATCH_ERR__", { wrongTries: tempMatchState.wrongCount },
+                  ok ? "✓ 全部一次配对成功！" : `完成配对（错配 ${tempMatchState.wrongCount} 次）`
+                );
+                return;
+              }
+              renderMatchStage(q, session, target);
+            } else {
+              tempMatchState.wrongCount += 1;
+              btn.classList.add("shake-wrong");
+              setTimeout(() => btn.classList.remove("shake-wrong"), 360);
+              tempMatchState.selectedLeftId = null;
+              renderMatchStage(q, session, target);
+            }
+          };
+        });
+      }
+
+      function renderFlashcardStage(q, session, target) {
+        const stage = document.getElementById("specialModeStage");
+        const isAnswered = q.selectedId !== null;
+        const extra = q.extra || {};
+        const qKey = `${session.currentIndex}|${q.targetId}`;
+        if (tempFlashState.questionKey !== qKey) {
+          tempFlashState = { questionKey: qKey, revealed: isAnswered };
+        }
+        const srs = flashSrs[target.id] || { box: 0 };
+
+        if (isAnswered) {
+          const gradeMap = { know: "认识", fuzzy: "模糊", forget: "不认识" };
+          stage.innerHTML = `<div style="text-align:center;font-size:0.9rem;color:var(--text-secondary);">自评：<strong>${gradeMap[extra.grade] || "已评"}</strong> · 当前莱特纳盒子：<strong>第 ${(srs.box || 0) + 1} 格</strong></div>`;
+          return;
+        }
+
+        stage.innerHTML = `
+          <div class="flashcard-wrap">
+            <div class="flashcard-box" id="flashcardFlipBox">
+              <div style="font-size:0.78rem;color:var(--text-muted);">${tempFlashState.revealed ? "背面（读音 + 释义 + 例句）" : "点击卡片翻面查看读音与释义"}</div>
+              <div style="font-size:clamp(1.7rem,4.5vw,2.4rem);font-weight:900;">${escapeHtml(target.word)}</div>
+              ${tempFlashState.revealed ? `
+                <div class="flashcard-back">
+                  <div style="font-size:1.1rem;font-weight:800;color:var(--primary);">${escapeHtml(target.reading)}</div>
+                  <div style="font-size:0.98rem;font-weight:700;">${escapeHtml(target.meaning)}</div>
+                  ${target.example ? `<div class="ruby-text" style="font-size:0.88rem;color:var(--text-secondary);">${toRuby(target.example)}</div>` : ""}
+                </div>
+              ` : ""}
+            </div>
+            ${tempFlashState.revealed ? `
+              <div class="flash-rate-row">
+                <button class="btn flash-rate-btn js-flash-rate" data-grade="forget" style="border-color:var(--wrong-border);color:var(--wrong);">不认识<small>马上再复习</small></button>
+                <button class="btn flash-rate-btn js-flash-rate" data-grade="fuzzy" style="border-color:var(--amber);color:var(--amber);">模糊<small>1 天后复习</small></button>
+                <button class="btn flash-rate-btn js-flash-rate" data-grade="know" style="border-color:var(--correct-border);color:var(--correct);">认识<small>升格（1/2/3/5天）</small></button>
+              </div>
+            ` : `
+              <div style="text-align:center;margin-top:0.8rem;">
+                <button class="btn btn-primary" id="flashRevealBtn" type="button">翻面看答案</button>
+              </div>
+            `}
+          </div>`;
+
+        const flip = () => {
+          tempFlashState.revealed = true;
+          renderFlashcardStage(q, session, target);
+        };
+        document.getElementById("flashcardFlipBox").onclick = flip;
+        const rb = document.getElementById("flashRevealBtn");
+        if (rb) rb.onclick = flip;
+        stage.querySelectorAll(".js-flash-rate").forEach(btn => {
+          btn.onclick = () => {
+            const grade = btn.dataset.grade;
+            const res = scheduleFlashcard(target.id, grade);
+            const ok = grade === "know";
+            finalizeQuestionResult(q, ok, ok ? target.id : "__FLASH_MISS__", { grade, halfCredit: grade === "fuzzy" },
+              grade === "know" ? `✓ 已升至第 ${res.box + 1} 格（${res.days} 天后复习）` : (grade === "fuzzy" ? "已排期 1 天后复习" : "已重置到第 1 格并记入错题本")
+            );
+          };
+        });
+      }
+
+      function renderTrueFalseStage(q, session, target) {
+        const stage = document.getElementById("specialModeStage");
+        const isAnswered = q.selectedId !== null;
+        const extra = q.extra || {};
+        const pick = extra.tfPick;
+
+        const btnClass = (val) => {
+          if (!isAnswered) return "tf-btn";
+          if (val === extra.tfTruth) return "tf-btn is-correct";
+          if (val === pick) return "tf-btn is-wrong";
+          return "tf-btn";
+        };
+
+        stage.innerHTML = `
+          <div class="tf-grid">
+            <button type="button" class="${btnClass(true)}" id="tfTrueBtn" ${isAnswered ? "disabled" : ""}>✓ 正确（1）</button>
+            <button type="button" class="${btnClass(false)}" id="tfFalseBtn" ${isAnswered ? "disabled" : ""}>✗ 错误（2）</button>
+          </div>`;
+
+        if (!isAnswered) {
+          document.getElementById("tfTrueBtn").onclick = () => {
+            const ok = QUIZ_MODES.trueFalse.check(q, true);
+            finalizeQuestionResult(q, ok, ok ? target.id : "__TF_WRONG__", { tfPick: true }, ok ? "✓ 判断正确！" : "✗ 判断错了");
+          };
+          document.getElementById("tfFalseBtn").onclick = () => {
+            const ok = QUIZ_MODES.trueFalse.check(q, false);
+            finalizeQuestionResult(q, ok, ok ? target.id : "__TF_WRONG__", { tfPick: false }, ok ? "✓ 判断正确！" : "✗ 判断错了");
+          };
+        }
+      }
 
       function getStemRubyWord(item) {
         if (item.type === "C") return escapeHtml(item.word);
@@ -6293,12 +7453,19 @@
         qTypeTag.textContent = TYPE_LABEL_MAP[target.type] || "歌词词汇";
         document.getElementById("qSubTag").textContent = target.originOrExtra || "";
 
+        const activeMode = isNotebookPractice ? (session.mode || state.mode) : state.mode;
+        const survivalHud = document.getElementById("survivalHud");
+        if (survivalHud) survivalHud.classList.toggle("active", activeMode === "survival");
+
         const dirTag = document.getElementById("qDirectionTag");
         const qPrompt = document.getElementById("qPrompt");
         const qWordDisplay = document.getElementById("qWordDisplay");
         const qHintRow = document.getElementById("qHintRow");
         const stemRubyToggle = document.getElementById("toggleStemRuby");
         stemRubyToggle.checked = !!prefs.stemRuby;
+
+        const isAnswered = q.selectedId !== null;
+        const isNonChoice = NON_CHOICE_KINDS.has(q.qKind);
 
         if (q.qKind === "reading") {
           dirTag.textContent = "看词选读音";
@@ -6317,19 +7484,80 @@
           qHintRow.innerHTML = prefs.stemRuby && target.originOrExtra
             ? `<span class="tag tag-neutral">${isKatakanaLoan ? "词源" : "说明"}：${escapeHtml(target.originOrExtra)}</span>`
             : "";
-        } else {
+        } else if (q.qKind === "reverse") {
           dirTag.textContent = "反向：看释义选词";
           qPrompt.textContent = "根据中文释义与提示，选择对应的日语歌词词汇：";
           qWordDisplay.className = "question-word reverse-meaning";
           qWordDisplay.textContent = target.meaning;
           qHintRow.innerHTML = prefs.stemRuby ? `<span class="tag tag-neutral">读音提示：${escapeHtml(target.reading)}</span>` : `<span class="tag tag-neutral">${TYPE_LABEL_MAP[target.type]}</span>`;
+        } else if (q.qKind === "listen") {
+          dirTag.textContent = "听音辨词";
+          qPrompt.textContent = "听读音，选择对应的日语词（按 R 可重听）：";
+          qWordDisplay.className = "question-word";
+          qWordDisplay.innerHTML = `<button class="btn btn-primary listen-play-btn" id="listenPlayBtn" type="button">▶ 播放读音</button><div class="listen-wave-hint">手机端若拦截自动播放，请先点一次「▶ 播放」</div>`;
+          qHintRow.innerHTML = isAnswered ? `<span class="tag tag-neutral">答案：${escapeHtml(target.word)}（${escapeHtml(target.reading)}）</span>` : "";
+          const lBtn = document.getElementById("listenPlayBtn");
+          if (lBtn) lBtn.onclick = () => speakJapanese(target.reading);
+          if (!isAnswered && !IS_MOBILE_DEVICE) setTimeout(() => speakJapanese(target.reading), 120);
+        } else if (q.qKind === "cloze") {
+          const clozeRaw = buildClozeSentence(target) || target.example;
+          const clozeHtml = toRuby(clozeRaw).replace(/＿＿＿/g, `<span class="cloze-blank">＿＿＿</span>`);
+          dirTag.textContent = "例句填空";
+          qPrompt.textContent = (q.extra && q.extra.clozeType === "reading") ? "请选出空格处词的正确读音：" : "请选出空格处最合适的词汇：";
+          qWordDisplay.className = "cloze-sentence ruby-text";
+          qWordDisplay.innerHTML = clozeHtml;
+          qHintRow.innerHTML = target.exampleZh ? `<span class="tag tag-neutral">译文参考：${escapeHtml(target.exampleZh)}</span>` : "";
+        } else if (q.qKind === "exTrans") {
+          dirTag.textContent = "例句翻译";
+          qPrompt.textContent = "阅读日语例句，选择正确的中文译文：";
+          qWordDisplay.className = "cloze-sentence ruby-text";
+          qWordDisplay.innerHTML = toRuby(target.example);
+          qHintRow.innerHTML = prefs.stemRuby ? `<span class="tag tag-neutral">关键词：${escapeHtml(target.word)}</span>` : "";
+        } else if (q.qKind === "homograph") {
+          dirTag.textContent = "同形异读辨析";
+          qPrompt.textContent = `结合例句语境，选择「${target.word}」在此句中的读法：`;
+          const blanked = buildClozeSentence(target) || target.example;
+          qWordDisplay.className = "cloze-sentence ruby-text";
+          qWordDisplay.innerHTML = toRuby(blanked).replace(/＿＿＿/g, `<span class="cloze-blank">${escapeHtml(target.word)}</span>`);
+          qHintRow.innerHTML = `<span class="tag tag-neutral">释义：${escapeHtml(target.meaning)}</span>`;
+        } else if (q.qKind === "spelling") {
+          dirTag.textContent = "读音拼写";
+          qPrompt.textContent = "请输入该歌词词汇的假名读音：";
+          qWordDisplay.className = "question-word ruby-text";
+          qWordDisplay.innerHTML = prefs.stemRuby ? getStemRubyWord(target) : escapeHtml(target.word);
+          qHintRow.innerHTML = `<span class="tag tag-neutral">释义：${escapeHtml(target.meaning)}</span>`;
+        } else if (q.qKind === "kanaBuild") {
+          dirTag.textContent = "假名拼块";
+          qPrompt.textContent = "点选下方乱序假名块，拼出正确读音（拗音算一块）：";
+          qWordDisplay.className = "question-word ruby-text";
+          qWordDisplay.innerHTML = prefs.stemRuby ? getStemRubyWord(target) : escapeHtml(target.word);
+          qHintRow.innerHTML = `<span class="tag tag-neutral">释义：${escapeHtml(target.meaning)}</span>`;
+        } else if (q.qKind === "match") {
+          dirTag.textContent = "连连看（6对）";
+          qPrompt.textContent = `先点左侧词汇，再点右侧对应的${(q.extra && q.extra.rightKind === "meaning") ? "中文释义" : "假名读音"}：`;
+          qWordDisplay.className = "question-word reverse-meaning";
+          qWordDisplay.textContent = `完成 6 组快速配对`;
+          qHintRow.innerHTML = "";
+        } else if (q.qKind === "flashcard") {
+          dirTag.textContent = "闪卡自评";
+          qPrompt.textContent = "回忆词义与读音，翻面后按掌握程度自评：";
+          qWordDisplay.className = "question-word reverse-meaning";
+          qWordDisplay.textContent = `莱特纳间隔复习（1 / 2 / 3 / 5 天）`;
+          qHintRow.innerHTML = "";
+        } else if (q.qKind === "trueFalse") {
+          const ex = q.extra || {};
+          dirTag.textContent = "是非判断";
+          qPrompt.textContent = `判断该词的${ex.tfKind === "meaning" ? "中文释义" : "假名读音"}是否正确：`;
+          qWordDisplay.className = "question-word reverse-meaning";
+          qWordDisplay.innerHTML = `${escapeHtml(target.word)}<div style="font-size:0.85em;color:var(--primary);margin-top:0.35rem;">＝ ${escapeHtml(ex.tfClaim || "")}</div>`;
+          qHintRow.innerHTML = "";
         }
 
         const prevBtn = document.getElementById("prevQuestionBtn");
         if (prevBtn) prevBtn.disabled = session.currentIndex <= 0;
 
         // 收藏按钮状态
-        const isStar = !!(notebook[target.id] && notebook[target.id].star);
+        const isStar = !!(notebook[target.id] && !notebook[target.id].deleted && notebook[target.id].star);
         const starBtn = document.getElementById("starStemBtn");
         starBtn.textContent = isStar ? "★ 已收藏" : "☆ 收藏";
         starBtn.style.color = isStar ? "var(--amber)" : "";
@@ -6339,46 +7567,66 @@
         };
         document.getElementById("speakStemBtn").onclick = () => speakJapanese(target.reading);
 
-        // 选项按钮
-        const isAnswered = q.selectedId !== null;
+        // 选项网格 or 非选择题舞台
         const optionsGrid = document.getElementById("optionsGrid");
-        optionsGrid.innerHTML = q.optionIds.map((optId, idx) => {
-          const optItem = vocabMap.get(optId);
-          const key = OPTION_KEYS[idx];
-          let labelText = optItem.reading;
-          if (q.qKind === "meaning") labelText = optItem.meaning;
-          else if (q.qKind === "reverse") labelText = optItem.word;
+        const specialStage = document.getElementById("specialModeStage");
 
-          let cls = "option-btn";
-          let badge = "";
-          if (isAnswered) {
-            if (optId === q.targetId) {
-              cls += " is-correct";
-              badge = `<span class="opt-badge" style="background:var(--correct);color:#fff;">✓ 正确</span>`;
-            } else if (optId === q.selectedId) {
-              cls += " is-wrong";
-              badge = `<span class="opt-badge" style="background:var(--wrong);color:#fff;">✗ 你的选择</span>`;
-            } else {
-              cls += " is-dimmed";
+        if (isNonChoice && QUIZ_MODES[q.qKind] && typeof QUIZ_MODES[q.qKind].render === "function") {
+          stopSurvivalTimer();
+          optionsGrid.style.display = "none";
+          optionsGrid.innerHTML = "";
+          specialStage.style.display = "block";
+          QUIZ_MODES[q.qKind].render(q, session, target);
+        } else {
+          specialStage.style.display = "none";
+          specialStage.innerHTML = "";
+          optionsGrid.style.display = "grid";
+
+          optionsGrid.innerHTML = q.optionIds.map((optId, idx) => {
+            const optItem = vocabMap.get(optId);
+            const key = OPTION_KEYS[idx];
+            let labelText = optItem.reading;
+            if (q.qKind === "meaning") labelText = optItem.meaning;
+            else if (q.qKind === "reverse" || q.qKind === "listen") labelText = optItem.word;
+            else if (q.qKind === "cloze") labelText = (q.extra && q.extra.clozeType === "reading") ? optItem.reading : optItem.word;
+            else if (q.qKind === "exTrans") labelText = optItem.exampleZh || optItem.meaning;
+            else if (q.qKind === "homograph") labelText = optItem.reading;
+
+            let cls = "option-btn";
+            let badge = "";
+            if (isAnswered) {
+              if (optId === q.targetId) {
+                cls += " is-correct";
+                badge = `<span class="opt-badge" style="background:var(--correct);color:#fff;">✓ 正确</span>`;
+              } else if (optId === q.selectedId) {
+                cls += " is-wrong";
+                badge = `<span class="opt-badge" style="background:var(--wrong);color:#fff;">✗ 你的选择</span>`;
+              } else {
+                cls += " is-dimmed";
+              }
             }
+
+            return `
+              <button class="${cls}" data-optid="${escapeHtml(optId)}" ${isAnswered ? "disabled" : ""}>
+                <span class="opt-key">${key}</span>
+                <span class="opt-label">${escapeHtml(labelText)}</span>
+                ${badge}
+              </button>
+            `;
+          }).join("");
+
+          if (!isAnswered) {
+            optionsGrid.querySelectorAll(".option-btn").forEach(btn => {
+              btn.addEventListener("click", () => handleSelectOption(btn.dataset.optid));
+            });
+            if (activeMode === "survival") startSurvivalTimer(q);
+            else stopSurvivalTimer();
+          } else {
+            stopSurvivalTimer();
           }
-
-          return `
-            <button class="${cls}" data-optid="${escapeHtml(optId)}" ${isAnswered ? "disabled" : ""}>
-              <span class="opt-key">${key}</span>
-              <span class="opt-label">${escapeHtml(labelText)}</span>
-              ${badge}
-            </button>
-          `;
-        }).join("");
-
-        if (!isAnswered) {
-          optionsGrid.querySelectorAll(".option-btn").forEach(btn => {
-            btn.addEventListener("click", () => handleSelectOption(btn.dataset.optid));
-          });
         }
 
-        // 答题结果栏与全部 4 项完整解析
+        // 答题结果栏与解析（选择题 4 项完整解析；非选择题展示目标词完整解析）
         const resultAction = document.getElementById("quizResultAction");
         const explainSection = document.getElementById("explainSection");
         const explainGrid = document.getElementById("explainGrid");
@@ -6386,33 +7634,41 @@
         if (isAnswered) {
           resultAction.style.display = "flex";
           const banner = document.getElementById("resultBannerText");
+          const customBanner = q.extra && q.extra.customBanner;
           if (q.isCorrect) {
             banner.className = "result-banner good";
-            banner.textContent = "✓ 回答正确！";
+            banner.textContent = customBanner || "✓ 回答正确！";
           } else {
             banner.className = "result-banner bad";
-            banner.textContent = "✗ 答错了，已自动收入错题本";
+            banner.textContent = customBanner || "✗ 答错了，已自动收入错题本";
           }
           const nextBtn = document.getElementById("nextQuestionBtn");
           nextBtn.textContent = (session.currentIndex + 1 >= totalInRound) ? "查看本份结算 →" : "下一题 (Enter) →";
 
           explainSection.style.display = "block";
-          explainGrid.innerHTML = q.optionIds.map((optId, idx) => {
-            const optItem = vocabMap.get(optId);
-            const letter = OPTION_KEYS[idx];
-            let cardClass = "";
-            let badgeHtml = `<span class="status-pill distractor">干扰项详解</span>`;
-            if (optId === q.targetId) {
-              cardClass = "card-correct";
-              badgeHtml = q.isCorrect
-                ? `<span class="status-pill correct">✓ 回答正确 · 正确答案</span>`
-                : `<span class="status-pill correct">✓ 正确答案</span>`;
-            } else if (optId === q.selectedId) {
-              cardClass = "card-wrong";
-              badgeHtml = `<span class="status-pill wrong">✗ 你的选择</span>`;
-            }
-            return renderExplainCard(optItem, { badgeHtml, cardClass, optionLetter: letter });
-          }).join("");
+          if (isNonChoice) {
+            explainGrid.innerHTML = renderExplainCard(target, {
+              badgeHtml: q.isCorrect ? `<span class="status-pill correct">✓ 目标词详解</span>` : `<span class="status-pill wrong">✗ 正确解析</span>`,
+              cardClass: q.isCorrect ? "card-correct" : "card-wrong"
+            });
+          } else {
+            explainGrid.innerHTML = q.optionIds.map((optId, idx) => {
+              const optItem = vocabMap.get(optId);
+              const letter = OPTION_KEYS[idx];
+              let cardClass = "";
+              let badgeHtml = `<span class="status-pill distractor">干扰项详解</span>`;
+              if (optId === q.targetId) {
+                cardClass = "card-correct";
+                badgeHtml = q.isCorrect
+                  ? `<span class="status-pill correct">✓ 回答正确 · 正确答案</span>`
+                  : `<span class="status-pill correct">✓ 正确答案</span>`;
+              } else if (optId === q.selectedId) {
+                cardClass = "card-wrong";
+                badgeHtml = `<span class="status-pill wrong">✗ 你的选择</span>`;
+              }
+              return renderExplainCard(optItem, { badgeHtml, cardClass, optionLetter: letter });
+            }).join("");
+          }
           bindExplainCardActions(explainGrid);
         } else {
           resultAction.style.display = "none";
@@ -6425,17 +7681,7 @@
         const session = getActiveSession();
         const q = session.currentRoundItems[session.currentIndex];
         if (!q || q.selectedId !== null) return;
-
-        q.selectedId = optId;
-        q.isCorrect = (optId === q.targetId);
-        if (q.isCorrect) {
-          session.streak = (session.streak || 0) + 1;
-        } else {
-          session.streak = 0;
-          recordWrongWord(q.targetId);
-        }
-        if (!notebookSession) saveState();
-        renderQuizView();
+        finalizeQuestionResult(q, optId === q.targetId, optId, null, null);
       }
 
       function goNextQuestion() {
@@ -6476,10 +7722,13 @@
       }
 
       function renderRoundSummary(session, isNotebookPractice) {
+        stopSurvivalTimer();
         const items = session.currentRoundItems;
-        const total = items.length;
-        const correct = items.filter(q => q.isCorrect).length;
-        const wrongItems = items.filter(q => !q.isCorrect);
+        const answered = items.filter(q => q.selectedId !== null);
+        const total = answered.length || items.length;
+        const halfCount = answered.filter(q => q.extra && q.extra.halfCredit).length;
+        const correct = answered.filter(q => q.isCorrect && !(q.extra && q.extra.halfCredit)).length + halfCount * 0.5;
+        const wrongItems = answered.filter(q => !q.isCorrect);
         const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
         const elapsedSec = Math.max(1, Math.round((Date.now() - (session.roundStartedAt || Date.now())) / 1000));
         const mins = Math.floor(elapsedSec / 60);
@@ -6542,28 +7791,56 @@
          10. 错题本与收藏逻辑
       ===================================================================== */
       function recordWrongWord(id) {
-        if (!notebook[id]) notebook[id] = { wrongCount: 0, star: false, lastAt: Date.now() };
+        const now = Date.now();
+        if (!notebook[id]) notebook[id] = { wrongCount: 0, star: false, lastAt: now, updatedAt: now, deleted: false, correctStreak: 0 };
         notebook[id].wrongCount = (notebook[id].wrongCount || 0) + 1;
-        notebook[id].lastAt = Date.now();
+        notebook[id].correctStreak = 0;
+        notebook[id].deleted = false;
+        notebook[id].lastAt = now;
+        notebook[id].updatedAt = now;
+        saveNotebook();
+        updateNotebookBadge();
+      }
+
+      function handleCorrectInNotebook(id) {
+        const meta = notebook[id];
+        if (!meta || meta.deleted || !(meta.wrongCount > 0)) return;
+        const now = Date.now();
+        const targetStreak = Number(prefs.graduateStreak) || 3;
+        meta.correctStreak = (meta.correctStreak || 0) + 1;
+        meta.updatedAt = now;
+        if (meta.correctStreak >= targetStreak) {
+          meta.wrongCount = 0;
+          meta.correctStreak = 0;
+          if (!meta.star) meta.deleted = true;
+          const it = vocabMap.get(id);
+          showToast(`🎓「${it ? it.word : id}」已连对 ${targetStreak} 次，自动移出错题本${meta.star ? "（保留星标）" : ""}！`);
+        }
         saveNotebook();
         updateNotebookBadge();
       }
 
       function toggleStar(id) {
-        if (!notebook[id]) notebook[id] = { wrongCount: 0, star: false, lastAt: Date.now() };
-        notebook[id].star = !notebook[id].star;
-        notebook[id].lastAt = Date.now();
-        if (!notebook[id].star && (!notebook[id].wrongCount || notebook[id].wrongCount === 0)) {
-          delete notebook[id];
+        const now = Date.now();
+        if (!notebook[id]) notebook[id] = { wrongCount: 0, star: false, lastAt: now, updatedAt: now, deleted: false, correctStreak: 0 };
+        const nextStar = !notebook[id].star;
+        notebook[id].star = nextStar;
+        notebook[id].lastAt = now;
+        notebook[id].updatedAt = now;
+        if (!nextStar && (!notebook[id].wrongCount || notebook[id].wrongCount === 0)) {
+          notebook[id].deleted = true; // 问题 A 修复：写入墓碑以便同步传播取消星标
+        } else {
+          notebook[id].deleted = false;
         }
         saveNotebook();
         updateNotebookBadge();
-        showToast(notebook[id]?.star ? "已加入生词本 ★" : "已从生词本移出");
+        showToast(nextStar ? "已加入生词本 ★" : "已从生词本移出");
       }
 
       function updateNotebookBadge() {
-        const count = Object.keys(notebook).filter(id => vocabMap.has(id)).length;
+        const count = Object.entries(notebook).filter(([id, meta]) => vocabMap.has(id) && isActiveNotebookEntry(meta)).length;
         document.getElementById("nbCountBadge").textContent = count;
+        updateDueBadge();
       }
 
       function bindExplainCardActions(container) {
@@ -6675,8 +7952,8 @@
       ===================================================================== */
       let nbFilter = "ALL";
       function renderNotebookView() {
-        const entries = Object.entries(notebook)
-          .filter(([id]) => vocabMap.has(id))
+        const allActive = Object.entries(notebook).filter(([id, meta]) => vocabMap.has(id) && isActiveNotebookEntry(meta));
+        const entries = allActive
           .filter(([, meta]) => {
             if (nbFilter === "WRONG") return (meta.wrongCount || 0) > 0;
             if (nbFilter === "STAR") return !!meta.star;
@@ -6684,7 +7961,7 @@
           })
           .sort((a, b) => (b[1].lastAt || 0) - (a[1].lastAt || 0));
 
-        document.getElementById("nbStatsSummary").textContent = `当前筛选共 ${entries.length} 词（总计 ${Object.keys(notebook).filter(id => vocabMap.has(id)).length} 词）`;
+        document.getElementById("nbStatsSummary").textContent = `当前筛选共 ${entries.length} 词（总计 ${allActive.length} 词 · 连对 ${prefs.graduateStreak || 3} 次自动毕业）`;
 
         const area = document.getElementById("nbListArea");
         if (entries.length === 0) {
@@ -6694,7 +7971,7 @@
         area.innerHTML = `<div class="vocab-list-grid">${entries.map(([id, meta]) => {
           const item = vocabMap.get(id);
           const badges = [];
-          if (meta.wrongCount > 0) badges.push(`<span class="status-pill wrong">答错 ${meta.wrongCount} 次</span>`);
+          if (meta.wrongCount > 0) badges.push(`<span class="status-pill wrong">答错 ${meta.wrongCount} 次${meta.correctStreak ? ` · 连对 ${meta.correctStreak}/${prefs.graduateStreak || 3}` : ""}</span>`);
           if (meta.star) badges.push(`<span class="status-pill" style="background:var(--amber-soft);color:var(--amber);">★ 收藏</span>`);
           return renderExplainCard(item, { badgeHtml: badges.join(" ") });
         }).join("")}</div>`;
@@ -6723,6 +8000,12 @@
         document.querySelectorAll("#themeGroup .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.theme === prefs.theme));
         document.querySelectorAll("#fontSizeGroup .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.size === prefs.fontSize));
         document.querySelectorAll("#modeSelectGroup .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === prefs.mode));
+        const lvEl = document.getElementById("toggleLongVowelLenient");
+        if (lvEl) lvEl.checked = prefs.longVowelLenient !== false;
+        document.querySelectorAll("#survivalSecGroup .seg-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.sec) === Number(prefs.survivalSeconds || 10)));
+        document.querySelectorAll("#graduateStreakGroup .seg-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.grad) === Number(prefs.graduateStreak || 3)));
+        renderModeStatsPanel();
+        updateDueBadge();
         const pitchVal = Number(prefs.voicePitch ?? 0.9);
         const rateVal = Number(prefs.voiceRate ?? 0.9);
         const volVal = Number(prefs.voiceVolume ?? 0.85);
@@ -6747,6 +8030,19 @@
           statusEl.style.color = "var(--amber)";
           statusEl.textContent = "手机端无法连接电脑本地 VOICEVOX/AivisSpeech，已自动切换为手机系统日语语音（可在上方选择更自然的日语音色）。";
         }
+      }
+
+      function renderModeStatsPanel() {
+        const panel = document.getElementById("modeStatsPanel");
+        if (!panel) return;
+        const rows = Object.entries(modeStats)
+          .filter(([, s]) => s && s.total > 0)
+          .map(([k, s]) => {
+            const acc = Math.round((s.correct / s.total) * 100);
+            const label = MODE_LABEL_MAP[k] || k;
+            return `<div class="mode-stat-row"><span>${escapeHtml(label)}</span><span class="acc">${acc}%（${s.correct}/${s.total}）</span></div>`;
+          });
+        panel.innerHTML = rows.length ? rows.join("") : `<span style="color:var(--text-muted);">暂无作答记录</span>`;
       }
 
       function downloadJSON(data, filename) {
@@ -6789,13 +8085,17 @@
           if (!meta) return;
           const w = Number(meta.wrongCount || 0);
           const st = meta.star ? 1 : 0;
-          if (w > 0 || st) {
-            compactNb[id] = [w, st, Number(meta.lastAt || Date.now())];
+          const del = meta.deleted ? 1 : 0;
+          const ts = getEntryUpdatedAt(meta) || Date.now();
+          const cs = Number(meta.correctStreak || 0);
+          // 问题 A：墓碑记录也必须同步传播，旧版只看 [0]/[1]/[2] 仍可兼容解析
+          if (w > 0 || st || del) {
+            compactNb[id] = [w, st, ts, del, cs];
           }
         });
         const customWords = safeReadJSON(STORAGE_KEYS.CUSTOM_WORDS, []);
         const payload = {
-          v: 1,
+          v: 2,
           t: Date.now(),
           n: compactNb
         };
@@ -6820,13 +8120,18 @@
             t0: Number(state.roundStartedAt || Date.now()),
             f: state.roundFinished ? 1 : 0,
             q: (state.deckQueue || []).map(encId),
-            cur: (state.currentRoundItems || []).map(q => [
-              encId(q.targetId),
-              (q.optionIds || []).map(encId),
-              q.qKind || "reading",
-              q.selectedId !== null && q.selectedId !== undefined ? encId(q.selectedId) : null,
-              q.isCorrect === null || q.isCorrect === undefined ? null : (q.isCorrect ? 1 : 0)
-            ])
+            cur: (state.currentRoundItems || []).map(q => {
+              const base = [
+                encId(q.targetId),
+                (q.optionIds || []).map(encId),
+                q.qKind || "reading",
+                q.selectedId !== null && q.selectedId !== undefined ? encId(q.selectedId) : null,
+                q.isCorrect === null || q.isCorrect === undefined ? null : (q.isCorrect ? 1 : 0)
+              ];
+              // 第 6 位存放新玩法额外字段；无 extra 时保持 5 元组兼容旧版
+              if (q.extra !== null && q.extra !== undefined) base.push(q.extra);
+              return base;
+            })
           };
         }
         return payload;
@@ -6849,7 +8154,7 @@
           if (!meta) return;
           const w = Math.max(0, Math.floor(Number(meta.wrongCount || 0)));
           const st = meta.star ? 1 : 0;
-          if (w === 0 && !st) return;
+          if (meta.deleted || (w === 0 && !st)) return;
           if (builtinIdxMap.has(id)) {
             builtinEntries.push({ idx: builtinIdxMap.get(id), w, st });
           } else {
@@ -7017,7 +8322,8 @@
             optionIds: Array.isArray(row[1]) ? row[1].map(decId).filter(Boolean) : [],
             qKind: row[2] || "reading",
             selectedId: row[3] !== null && row[3] !== undefined ? decId(row[3]) : null,
-            isCorrect: row[4] === null || row[4] === undefined ? null : !!row[4]
+            isCorrect: row[4] === null || row[4] === undefined ? null : !!row[4],
+            extra: row.length > 5 && row[5] !== undefined ? row[5] : null
           };
         }).filter(Boolean) : [];
         return {
@@ -7058,16 +8364,24 @@
           if (obj.n && typeof obj.n === "object") {
             Object.entries(obj.n).forEach(([id, arr]) => {
               if (Array.isArray(arr)) {
+                const ts = Number(arr[2] || Date.now());
                 nb[id] = {
                   wrongCount: Number(arr[0] || 0),
                   star: !!arr[1],
-                  lastAt: Number(arr[2] || Date.now())
+                  lastAt: ts,
+                  updatedAt: ts,
+                  deleted: !!arr[3],
+                  correctStreak: Number(arr[4] || 0)
                 };
               } else if (arr && typeof arr === "object") {
+                const ts = Number(arr.updatedAt || arr.lastAt || Date.now());
                 nb[id] = {
                   wrongCount: Number(arr.wrongCount || 0),
                   star: !!arr.star,
-                  lastAt: Number(arr.lastAt || Date.now())
+                  lastAt: Number(arr.lastAt || ts),
+                  updatedAt: ts,
+                  deleted: !!arr.deleted,
+                  correctStreak: Number(arr.correctStreak || 0)
                 };
               }
             });
@@ -7160,10 +8474,14 @@
           notebook = {};
           Object.entries(incoming.notebook || {}).forEach(([id, meta]) => {
             if (!meta) return;
+            const ts = Number(meta.updatedAt || meta.lastAt || Date.now());
             notebook[id] = {
               wrongCount: Number(meta.wrongCount || 0),
               star: !!meta.star,
-              lastAt: Number(meta.lastAt || Date.now())
+              lastAt: Number(meta.lastAt || ts),
+              updatedAt: ts,
+              deleted: !!meta.deleted,
+              correctStreak: Number(meta.correctStreak || 0)
             };
             addedNb++;
           });
@@ -7171,19 +8489,37 @@
           Object.entries(incoming.notebook || {}).forEach(([id, meta]) => {
             if (!meta) return;
             const prev = notebook[id];
+            const rTs = Number(meta.updatedAt || meta.lastAt || 0);
             if (!prev) {
               notebook[id] = {
                 wrongCount: Number(meta.wrongCount || 0),
                 star: !!meta.star,
-                lastAt: Number(meta.lastAt || Date.now())
+                lastAt: Number(meta.lastAt || rTs || Date.now()),
+                updatedAt: rTs || Date.now(),
+                deleted: !!meta.deleted,
+                correctStreak: Number(meta.correctStreak || 0)
               };
-              addedNb++;
+              if (!meta.deleted) addedNb++;
             } else {
-              const nextWrong = Math.max(Number(prev.wrongCount || 0), Number(meta.wrongCount || 0));
-              const nextStar = !!(prev.star || meta.star);
-              const nextAt = Math.max(Number(prev.lastAt || 0), Number(meta.lastAt || 0));
-              if (nextWrong !== prev.wrongCount || nextStar !== prev.star) updatedNb++;
-              notebook[id] = { wrongCount: nextWrong, star: nextStar, lastAt: nextAt };
+              const lTs = getEntryUpdatedAt(prev);
+              if (rTs > lTs) {
+                // 远端更新：按后写优先直接覆盖（可传播清空/取消星标/毕业）
+                notebook[id] = {
+                  wrongCount: Number(meta.wrongCount || 0),
+                  star: !!meta.star,
+                  lastAt: Number(meta.lastAt || rTs),
+                  updatedAt: rTs,
+                  deleted: !!meta.deleted,
+                  correctStreak: Number(meta.correctStreak || 0)
+                };
+                updatedNb++;
+              } else if (rTs === lTs && rTs === 0) {
+                // 双端均为无时间戳旧数据：保持兼容合并
+                const nextWrong = Math.max(Number(prev.wrongCount || 0), Number(meta.wrongCount || 0));
+                const nextStar = !!(prev.star || meta.star);
+                if (nextWrong !== prev.wrongCount || nextStar !== prev.star) updatedNb++;
+                notebook[id] = { wrongCount: nextWrong, star: nextStar, lastAt: prev.lastAt || Date.now(), updatedAt: 0, deleted: false, correctStreak: Math.max(prev.correctStreak || 0, meta.correctStreak || 0) };
+              }
             }
           });
         }
@@ -7615,19 +8951,77 @@
             renderNotebookView();
           });
         });
+        const lvToggle = document.getElementById("toggleLongVowelLenient");
+        if (lvToggle) {
+          lvToggle.addEventListener("change", (e) => {
+            prefs.longVowelLenient = !!e.target.checked;
+            savePrefs();
+            renderQuizView();
+          });
+        }
+        document.querySelectorAll("#survivalSecGroup .seg-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            prefs.survivalSeconds = Number(btn.dataset.sec) || 10;
+            savePrefs();
+            applyPrefsUI();
+          });
+        });
+        document.querySelectorAll("#graduateStreakGroup .seg-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            prefs.graduateStreak = Number(btn.dataset.grad) || 3;
+            savePrefs();
+            applyPrefsUI();
+          });
+        });
+        const resetStatsBtn = document.getElementById("resetModeStatsBtn");
+        if (resetStatsBtn) {
+          resetStatsBtn.addEventListener("click", () => {
+            openConfirm("清零各模式统计", "确定要清零所有玩法的历史正确率统计吗？", () => {
+              modeStats = {};
+              saveModeStats();
+              renderModeStatsPanel();
+              showToast("已清零模式统计");
+            });
+          });
+        }
+
+        const startDueFlashcards = () => {
+          const dueIds = getDueFlashcardIds();
+          const poolIds = dueIds.length > 0 ? dueIds : shuffleArray(vocabList.map(v => v.id)).slice(0, 20);
+          notebookSession = {
+            mode: "flashcard",
+            isWrongPractice: false,
+            currentRoundItems: poolIds.slice(0, ROUND_SIZE).map(id => generateQuestion(id, "flashcard")).filter(Boolean),
+            currentIndex: 0,
+            streak: 0,
+            roundStartedAt: Date.now(),
+            roundFinished: false
+          };
+          drawer.classList.remove("open");
+          switchView("quiz");
+          showToast(dueIds.length > 0 ? `已开启今日待复习闪卡（${dueIds.length} 词）` : "今日暂无到期闪卡，已随机抽取 20 词新卡");
+        };
+        const dueBtn1 = document.getElementById("startDueFlashcardBtn");
+        if (dueBtn1) dueBtn1.addEventListener("click", startDueFlashcards);
+        const dueBtn2 = document.getElementById("nbDueReviewBtn");
+        if (dueBtn2) dueBtn2.addEventListener("click", startDueFlashcards);
+
         document.getElementById("practiceNotebookBtn").addEventListener("click", () => {
-          const ids = Object.keys(notebook).filter(id => vocabMap.has(id));
+          const ids = Object.entries(notebook).filter(([id, meta]) => vocabMap.has(id) && isActiveNotebookEntry(meta)).map(([id]) => id);
           if (ids.length === 0) { showToast("错题与生词本目前为空"); return; }
           const shuffled = shuffleArray(ids).slice(0, ROUND_SIZE);
+          const chosenMode = state.mode || prefs.mode || "mixed";
           notebookSession = {
-            currentRoundItems: shuffled.map(id => generateQuestion(id, state.mode)).filter(Boolean),
+            mode: chosenMode,
+            isWrongPractice: true,
+            currentRoundItems: shuffled.map(id => generateQuestion(id, chosenMode)).filter(Boolean),
             currentIndex: 0,
             streak: 0,
             roundStartedAt: Date.now(),
             roundFinished: false
           };
           switchView("quiz");
-          showToast(`已开启错题生词专练（共 ${shuffled.length} 词）`);
+          showToast(`已开启错题生词专练（${MODE_LABEL_MAP[chosenMode]} · 共 ${shuffled.length} 词）`);
         });
         document.getElementById("openSyncModalBtn").addEventListener("click", openSyncModal);
         document.getElementById("settingsSyncBtn").addEventListener("click", () => {
@@ -7747,16 +9141,21 @@
         });
         document.getElementById("clearNotebookBtn").addEventListener("click", () => {
           openConfirm("清空错题与生词本", "确定要清空所有答错记录和星标收藏吗？此操作无法撤销。", () => {
-            notebook = {};
+            const now = Date.now();
+            Object.keys(notebook).forEach(id => {
+              notebook[id] = { wrongCount: 0, star: false, lastAt: now, updatedAt: now, deleted: true, correctStreak: 0 };
+            });
             saveNotebook();
             updateNotebookBadge();
             renderNotebookView();
-            showToast("已清空错题与生词本");
+            showToast("已清空错题与生词本（将通过云同步传播）");
           });
         });
 
         // 键盘快捷键：1-4 选择，Enter/→ 下一题，R 朗读
         document.addEventListener("keydown", (e) => {
+          // 问题 C 修复：忽略 Ctrl/Meta/Alt 组合键（避免 Ctrl+R 误触发朗读）与输入法组词态
+          if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
           if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT") return;
           if (!document.getElementById("view-quiz").classList.contains("active")) return;
           if (document.querySelector(".drawer-backdrop.open, .modal-backdrop.open")) return;
@@ -7766,7 +9165,13 @@
           const q = session.currentRoundItems[session.currentIndex];
           if (!q) return;
 
-          if (["1", "2", "3", "4"].includes(e.key) && q.selectedId === null) {
+          if (q.qKind === "trueFalse" && q.selectedId === null && (e.key === "1" || e.key === "2")) {
+            const val = e.key === "1";
+            const ok = QUIZ_MODES.trueFalse.check(q, val);
+            finalizeQuestionResult(q, ok, ok ? q.targetId : "__TF_WRONG__", { tfPick: val }, ok ? "✓ 判断正确！" : "✗ 判断错了");
+            return;
+          }
+          if (!NON_CHOICE_KINDS.has(q.qKind) && ["1", "2", "3", "4"].includes(e.key) && q.selectedId === null) {
             const idx = Number(e.key) - 1;
             if (q.optionIds[idx]) handleSelectOption(q.optionIds[idx]);
           } else if ((e.key === "Enter" || e.key === "ArrowRight") && q.selectedId !== null) {
@@ -7836,7 +9241,7 @@
         safeWriteJSON(STORAGE_KEYS.CUSTOM_WORDS, existingCustom);
         loadAllVocab();
         // 将新词追加进当前未洗牌队列末尾或重新提示
-        initNewDeck(prefs.mode, false);
+        initNewDeck(prefs.mode, false, true);
         document.getElementById("importTextarea").value = "";
         document.getElementById("importPanel").style.display = "none";
         renderLibraryView();
