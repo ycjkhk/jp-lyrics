@@ -4173,6 +4173,26 @@
       }
 
       /** 例句挖空：只匹配 example 中「word{reading}」原样或纯假名词原样 */
+      function matchOkuriganaToken(item) {
+        if (!item || !item.example || !item.word || !item.reading) return null;
+        const m = item.word.match(/^([\u4e00-\u9faf々〆ヶ]+)([\u3040-\u309f]+)$/);
+        if (!m) return null;
+        const [, kanjiStem, okuri] = m;
+        if (!item.reading.endsWith(okuri)) return null;
+        const stemReading = item.reading.slice(0, -okuri.length);
+        if (!stemReading) return null;
+        const stemToken = `${kanjiStem}{${stemReading}}`;
+        if (item.example.includes(stemToken)) {
+          return { token: stemToken, display: kanjiStem };
+        }
+        // 动词未然形/活用形（如 瞬く{まばたく} 在例句中写作 瞬{まばた}かずに）
+        const stemAlt = stemReading.slice(0, -1);
+        if (stemAlt && item.example.includes(`${kanjiStem}{${stemAlt}}`)) {
+          return { token: `${kanjiStem}{${stemAlt}}`, display: kanjiStem };
+        }
+        return null;
+      }
+
       function buildClozeSentence(item) {
         if (!item || !item.example) return null;
         const ex = item.example;
@@ -4183,7 +4203,30 @@
         if (isPureKanaWord(item.word) && ex.includes(item.word)) {
           return ex.replace(item.word, "＿＿＿");
         }
+        const okuriHit = matchOkuriganaToken(item);
+        if (okuriHit) {
+          return ex.replace(okuriHit.token, "＿＿＿");
+        }
         return null;
+      }
+
+      function buildHomographSentenceHtml(item) {
+        if (!item || !item.example) return "";
+        const ex = item.example;
+        const exactToken = `${item.word}{${item.reading}}`;
+        if (ex.includes(exactToken)) {
+          return toRuby(ex.replace(exactToken, "＿＿＿")).replace(/＿＿＿/g, `<span class="cloze-blank">${escapeHtml(item.word)}</span>`);
+        }
+        const okuriHit = matchOkuriganaToken(item);
+        if (okuriHit) {
+          return toRuby(ex.replace(okuriHit.token, "＿＿＿")).replace(/＿＿＿/g, `<span class="cloze-blank">${escapeHtml(okuriHit.display)}</span>`);
+        }
+        return toRuby(buildClozeSentence(item) || ex).replace(/＿＿＿/g, `<span class="cloze-blank">${escapeHtml(item.word)}</span>`);
+      }
+
+      // 同形异读作答前去掉括号里的「当字/音读/眼睑开合」等剧透标注
+      function maskHomographMeaning(meaning) {
+        return String(meaning || "").replace(/（[^）]*）/g, "").replace(/\([^)]*\)/g, "").trim();
       }
 
       /** 同形异读词组缓存（同一个 word 有 >= 2 个不同 reading） */
@@ -4261,6 +4304,15 @@
       }
 
       /* -------------------- 标准 4 选 1 辅助器 -------------------- */
+      function meaningTokens(m) {
+        return String(m || "").split(/[、，,；;\/（）()]/).map(x => x.trim()).filter(x => x.length >= 2);
+      }
+      // 释义有重叠（如 運命/宿命/デスティニー 都含「命运」）的词不能互当干扰项，否则会出现多个正确答案
+      function sharesMeaning(a, b) {
+        if (!a || !b) return false;
+        const tb = new Set(meaningTokens(b.meaning));
+        return meaningTokens(a.meaning).some(t => tb.has(t));
+      }
       function buildFourOptions(target, labelFn, extraFilter) {
         const sameTypePool = vocabList.filter(v => v.id !== target.id && v.type === target.type && (!extraFilter || extraFilter(v)));
         const fallbackPool = vocabList.filter(v => v.id !== target.id && (!extraFilter || extraFilter(v)));
@@ -4290,7 +4342,7 @@
           generate(target) {
             const qKind = qKindFn ? qKindFn(target) : id;
             const requireMeaning = (qKind === "meaning" || qKind === "reverse");
-            const optIds = buildFourOptions(target, v => labelFn(v, qKind), requireMeaning ? hasValidMeaning : null);
+            const optIds = buildFourOptions(target, v => labelFn(v, qKind), requireMeaning ? (v => hasValidMeaning(v) && !sharesMeaning(target, v)) : null);
             return { targetId: target.id, optionIds: optIds, qKind, selectedId: null, isCorrect: null, extra: null };
           },
           render: null, // 由通用 4 选 1 渲染分支处理
@@ -4331,7 +4383,7 @@
           generate(target) {
             return {
               targetId: target.id,
-              optionIds: buildFourOptions(target, v => v.word),
+              optionIds: buildFourOptions(target, v => v.word, v => v.reading !== target.reading),
               qKind: "listen",
               selectedId: null,
               isCorrect: null,
@@ -4442,7 +4494,7 @@
         homograph: {
           label: "同形异读",
           desc: "同词多音（如 明日/運命/宇宙/時代），结合例句选读法",
-          filterPool: v => getHomographMap().has(v.word),
+          filterPool: v => getHomographMap().has(v.word) && !!buildClozeSentence(v),
           generate(target) {
             const hm = getHomographMap();
             const siblings = hm.get(target.word) || [target];
@@ -4472,16 +4524,22 @@
           desc: "每题 6 对，左列词、右列读音或释义",
           filterPool: v => hasValidMeaning(v),
           generate(target) {
+            const rightKind = (target.type === "C" || Math.random() < 0.5) ? "meaning" : "reading";
+            const rightLabel = v => rightKind === "meaning" ? v.meaning : v.reading;
             const pool = shuffleArray(vocabList.filter(v => v.id !== target.id && hasValidMeaning(v)));
             const pairs = [target.id];
             const usedWords = new Set([target.word]);
+            const usedRight = new Set([rightLabel(target)]);
+            const pickedItems = [target];
             for (const cand of pool) {
               if (pairs.length >= 6) break;
-              if (usedWords.has(cand.word)) continue;
+              if (usedWords.has(cand.word) || usedRight.has(rightLabel(cand))) continue;
+              if (rightKind === "meaning" && pickedItems.some(p => sharesMeaning(p, cand))) continue;
               usedWords.add(cand.word);
+              usedRight.add(rightLabel(cand));
+              pickedItems.push(cand);
               pairs.push(cand.id);
             }
-            const rightKind = (target.type === "C" || Math.random() < 0.5) ? "meaning" : "reading";
             return {
               targetId: target.id,
               optionIds: pairs,
@@ -4528,18 +4586,21 @@
           desc: "速刷模式：判断给出的读音/释义是否正确",
           filterPool: v => hasValidMeaning(v),
           generate(target) {
-            const truth = Math.random() < 0.5;
+            let truth = Math.random() < 0.5;
             const askKind = (target.type === "C" || needsMeaningQuiz(target)) ? "meaning" : (Math.random() < 0.5 ? "reading" : "meaning");
             let claimText = askKind === "meaning" ? target.meaning : target.reading;
             let distractorId = null;
             if (!truth) {
-              const candPool = shuffleArray(vocabList.filter(v => v.id !== target.id && (askKind === "meaning" ? hasValidMeaning(v) : true)));
+              const homographWords = getHomographMap().get(target.word) || [target];
+              const validReadings = new Set(homographWords.map(v => v.reading));
+              const candPool = shuffleArray(vocabList.filter(v => v.id !== target.id && (askKind === "meaning" ? (hasValidMeaning(v) && !sharesMeaning(target, v)) : !validReadings.has(v.reading))));
               const pick = candPool.find(v => (askKind === "meaning" ? v.meaning : v.reading) !== claimText);
               if (pick) {
                 claimText = askKind === "meaning" ? pick.meaning : pick.reading;
                 distractorId = pick.id;
               }
             }
+            if (!truth && !distractorId) truth = true;
             return {
               targetId: target.id,
               optionIds: distractorId ? [target.id, distractorId] : [target.id],
@@ -6932,6 +6993,7 @@
           clearInterval(survivalState.timerId);
           survivalState.timerId = null;
         }
+        survivalState.qRef = null;
         survivalState.paused = false;
       }
 
@@ -7009,7 +7071,8 @@
           }
         } else {
           session.streak = 0;
-          recordWrongWord(q.targetId);
+          // 闪卡「模糊」只排期复习，不污染错题本
+          if (!(q.qKind === "flashcard" && q.extra && q.extra.halfCredit)) recordWrongWord(q.targetId);
           if (statKey === "survival") {
             survivalState.lives = Math.max(0, survivalState.lives - 1);
             if (survivalState.lives <= 0) {
@@ -7498,7 +7561,7 @@
           qHintRow.innerHTML = isAnswered ? `<span class="tag tag-neutral">答案：${escapeHtml(target.word)}（${escapeHtml(target.reading)}）</span>` : "";
           const lBtn = document.getElementById("listenPlayBtn");
           if (lBtn) lBtn.onclick = () => speakJapanese(target.reading);
-          if (!isAnswered && !IS_MOBILE_DEVICE) setTimeout(() => speakJapanese(target.reading), 120);
+          if (!isAnswered && !IS_MOBILE_DEVICE && window.__lastListenQ !== q) { window.__lastListenQ = q; setTimeout(() => speakJapanese(target.reading), 120); }
         } else if (q.qKind === "cloze") {
           const clozeRaw = buildClozeSentence(target) || target.example;
           const clozeHtml = toRuby(clozeRaw).replace(/＿＿＿/g, `<span class="cloze-blank">＿＿＿</span>`);
@@ -7516,10 +7579,10 @@
         } else if (q.qKind === "homograph") {
           dirTag.textContent = "同形异读辨析";
           qPrompt.textContent = `结合例句语境，选择「${target.word}」在此句中的读法：`;
-          const blanked = buildClozeSentence(target) || target.example;
           qWordDisplay.className = "cloze-sentence ruby-text";
-          qWordDisplay.innerHTML = toRuby(blanked).replace(/＿＿＿/g, `<span class="cloze-blank">${escapeHtml(target.word)}</span>`);
-          qHintRow.innerHTML = `<span class="tag tag-neutral">释义：${escapeHtml(target.meaning)}</span>`;
+          qWordDisplay.innerHTML = buildHomographSentenceHtml(target);
+          const hintMeaning = isAnswered ? target.meaning : maskHomographMeaning(target.meaning);
+          qHintRow.innerHTML = hintMeaning ? `<span class="tag tag-neutral">释义：${escapeHtml(hintMeaning)}</span>` : "";
         } else if (q.qKind === "spelling") {
           dirTag.textContent = "读音拼写";
           qPrompt.textContent = "请输入该歌词词汇的假名读音：";
@@ -7619,7 +7682,7 @@
             optionsGrid.querySelectorAll(".option-btn").forEach(btn => {
               btn.addEventListener("click", () => handleSelectOption(btn.dataset.optid));
             });
-            if (activeMode === "survival") startSurvivalTimer(q);
+            if (activeMode === "survival") { if (survivalState.qRef !== q || !survivalState.timerId) { survivalState.qRef = q; startSurvivalTimer(q); } }
             else stopSurvivalTimer();
           } else {
             stopSurvivalTimer();
@@ -7988,6 +8051,7 @@
         document.querySelectorAll(".view").forEach(sec => {
           sec.classList.toggle("active", sec.id === `view-${viewName}`);
         });
+        if (viewName !== "quiz") stopSurvivalTimer();
         if (viewName === "quiz") renderQuizView();
         else if (viewName === "library") renderLibraryView();
         else if (viewName === "notebook") renderNotebookView();
