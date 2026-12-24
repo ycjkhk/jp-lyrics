@@ -4173,26 +4173,6 @@
       }
 
       /** 例句挖空：只匹配 example 中「word{reading}」原样或纯假名词原样 */
-      function matchOkuriganaToken(item) {
-        if (!item || !item.example || !item.word || !item.reading) return null;
-        const m = item.word.match(/^([\u4e00-\u9faf々〆ヶ]+)([\u3040-\u309f]+)$/);
-        if (!m) return null;
-        const [, kanjiStem, okuri] = m;
-        if (!item.reading.endsWith(okuri)) return null;
-        const stemReading = item.reading.slice(0, -okuri.length);
-        if (!stemReading) return null;
-        const stemToken = `${kanjiStem}{${stemReading}}`;
-        if (item.example.includes(stemToken)) {
-          return { token: stemToken, display: kanjiStem };
-        }
-        // 动词未然形/活用形（如 瞬く{まばたく} 在例句中写作 瞬{まばた}かずに）
-        const stemAlt = stemReading.slice(0, -1);
-        if (stemAlt && item.example.includes(`${kanjiStem}{${stemAlt}}`)) {
-          return { token: `${kanjiStem}{${stemAlt}}`, display: kanjiStem };
-        }
-        return null;
-      }
-
       function buildClozeSentence(item) {
         if (!item || !item.example) return null;
         const ex = item.example;
@@ -4203,30 +4183,7 @@
         if (isPureKanaWord(item.word) && ex.includes(item.word)) {
           return ex.replace(item.word, "＿＿＿");
         }
-        const okuriHit = matchOkuriganaToken(item);
-        if (okuriHit) {
-          return ex.replace(okuriHit.token, "＿＿＿");
-        }
         return null;
-      }
-
-      function buildHomographSentenceHtml(item) {
-        if (!item || !item.example) return "";
-        const ex = item.example;
-        const exactToken = `${item.word}{${item.reading}}`;
-        if (ex.includes(exactToken)) {
-          return toRuby(ex.replace(exactToken, "＿＿＿")).replace(/＿＿＿/g, `<span class="cloze-blank">${escapeHtml(item.word)}</span>`);
-        }
-        const okuriHit = matchOkuriganaToken(item);
-        if (okuriHit) {
-          return toRuby(ex.replace(okuriHit.token, "＿＿＿")).replace(/＿＿＿/g, `<span class="cloze-blank">${escapeHtml(okuriHit.display)}</span>`);
-        }
-        return toRuby(buildClozeSentence(item) || ex).replace(/＿＿＿/g, `<span class="cloze-blank">${escapeHtml(item.word)}</span>`);
-      }
-
-      // 同形异读作答前去掉括号里的「当字/音读/眼睑开合」等剧透标注
-      function maskHomographMeaning(meaning) {
-        return String(meaning || "").replace(/（[^）]*）/g, "").replace(/\([^)]*\)/g, "").trim();
       }
 
       /** 同形异读词组缓存（同一个 word 有 >= 2 个不同 reading） */
@@ -4304,15 +4261,6 @@
       }
 
       /* -------------------- 标准 4 选 1 辅助器 -------------------- */
-      function meaningTokens(m) {
-        return String(m || "").split(/[、，,；;\/（）()]/).map(x => x.trim()).filter(x => x.length >= 2);
-      }
-      // 释义有重叠（如 運命/宿命/デスティニー 都含「命运」）的词不能互当干扰项，否则会出现多个正确答案
-      function sharesMeaning(a, b) {
-        if (!a || !b) return false;
-        const tb = new Set(meaningTokens(b.meaning));
-        return meaningTokens(a.meaning).some(t => tb.has(t));
-      }
       function buildFourOptions(target, labelFn, extraFilter) {
         const sameTypePool = vocabList.filter(v => v.id !== target.id && v.type === target.type && (!extraFilter || extraFilter(v)));
         const fallbackPool = vocabList.filter(v => v.id !== target.id && (!extraFilter || extraFilter(v)));
@@ -4342,7 +4290,7 @@
           generate(target) {
             const qKind = qKindFn ? qKindFn(target) : id;
             const requireMeaning = (qKind === "meaning" || qKind === "reverse");
-            const optIds = buildFourOptions(target, v => labelFn(v, qKind), requireMeaning ? (v => hasValidMeaning(v) && !sharesMeaning(target, v)) : null);
+            const optIds = buildFourOptions(target, v => labelFn(v, qKind), requireMeaning ? hasValidMeaning : null);
             return { targetId: target.id, optionIds: optIds, qKind, selectedId: null, isCorrect: null, extra: null };
           },
           render: null, // 由通用 4 选 1 渲染分支处理
@@ -4383,7 +4331,7 @@
           generate(target) {
             return {
               targetId: target.id,
-              optionIds: buildFourOptions(target, v => v.word, v => v.reading !== target.reading),
+              optionIds: buildFourOptions(target, v => v.word),
               qKind: "listen",
               selectedId: null,
               isCorrect: null,
@@ -4494,7 +4442,7 @@
         homograph: {
           label: "同形异读",
           desc: "同词多音（如 明日/運命/宇宙/時代），结合例句选读法",
-          filterPool: v => getHomographMap().has(v.word) && !!buildClozeSentence(v),
+          filterPool: v => getHomographMap().has(v.word),
           generate(target) {
             const hm = getHomographMap();
             const siblings = hm.get(target.word) || [target];
@@ -4524,22 +4472,16 @@
           desc: "每题 6 对，左列词、右列读音或释义",
           filterPool: v => hasValidMeaning(v),
           generate(target) {
-            const rightKind = (target.type === "C" || Math.random() < 0.5) ? "meaning" : "reading";
-            const rightLabel = v => rightKind === "meaning" ? v.meaning : v.reading;
             const pool = shuffleArray(vocabList.filter(v => v.id !== target.id && hasValidMeaning(v)));
             const pairs = [target.id];
             const usedWords = new Set([target.word]);
-            const usedRight = new Set([rightLabel(target)]);
-            const pickedItems = [target];
             for (const cand of pool) {
               if (pairs.length >= 6) break;
-              if (usedWords.has(cand.word) || usedRight.has(rightLabel(cand))) continue;
-              if (rightKind === "meaning" && pickedItems.some(p => sharesMeaning(p, cand))) continue;
+              if (usedWords.has(cand.word)) continue;
               usedWords.add(cand.word);
-              usedRight.add(rightLabel(cand));
-              pickedItems.push(cand);
               pairs.push(cand.id);
             }
+            const rightKind = (target.type === "C" || Math.random() < 0.5) ? "meaning" : "reading";
             return {
               targetId: target.id,
               optionIds: pairs,
@@ -4586,21 +4528,18 @@
           desc: "速刷模式：判断给出的读音/释义是否正确",
           filterPool: v => hasValidMeaning(v),
           generate(target) {
-            let truth = Math.random() < 0.5;
+            const truth = Math.random() < 0.5;
             const askKind = (target.type === "C" || needsMeaningQuiz(target)) ? "meaning" : (Math.random() < 0.5 ? "reading" : "meaning");
             let claimText = askKind === "meaning" ? target.meaning : target.reading;
             let distractorId = null;
             if (!truth) {
-              const homographWords = getHomographMap().get(target.word) || [target];
-              const validReadings = new Set(homographWords.map(v => v.reading));
-              const candPool = shuffleArray(vocabList.filter(v => v.id !== target.id && (askKind === "meaning" ? (hasValidMeaning(v) && !sharesMeaning(target, v)) : !validReadings.has(v.reading))));
+              const candPool = shuffleArray(vocabList.filter(v => v.id !== target.id && (askKind === "meaning" ? hasValidMeaning(v) : true)));
               const pick = candPool.find(v => (askKind === "meaning" ? v.meaning : v.reading) !== claimText);
               if (pick) {
                 claimText = askKind === "meaning" ? pick.meaning : pick.reading;
                 distractorId = pick.id;
               }
             }
-            if (!truth && !distractorId) truth = true;
             return {
               targetId: target.id,
               optionIds: distractorId ? [target.id, distractorId] : [target.id],
@@ -4759,10 +4698,9 @@
 
       let currentAudio = null;
       let currentAudioUrl = null;
-      let currentTtsController = null;
       let currentTtsReqId = 0;
       const localTtsCache = new Map();
-      const LOCAL_TTS_CACHE_MAX = 60;
+      const LOCAL_TTS_CACHE_MAX = 200;
       let localTtsSpeakers = [];
       let lastFallbackToastAt = 0;
 
@@ -4785,7 +4723,7 @@
         }
       }
 
-      function speakWithBrowser(cleanText, forceDefaultVoice = false) {
+      function speakWithBrowser(cleanText, forceDefaultVoice = false, overrideVoice = null) {
         if (!("speechSynthesis" in window)) {
           showToast("当前浏览器不支持语音朗读功能");
           return;
@@ -4796,7 +4734,7 @@
           if (synth.paused) synth.resume();
 
           const utter = new SpeechSynthesisUtterance(cleanText);
-          const selectedVoice = forceDefaultVoice ? null : pickSelectedJapaneseVoice();
+          const selectedVoice = overrideVoice || (forceDefaultVoice ? null : pickSelectedJapaneseVoice());
           if (selectedVoice) utter.voice = selectedVoice;
           utter.lang = "ja-JP";
           utter.pitch = Math.min(1.2, Math.max(0.6, Number(prefs.voicePitch) || 0.9));
@@ -4811,7 +4749,15 @@
 
           currentUtter = utter;
           setTimeout(() => {
+            if (currentUtter !== utter) return;
             try { synth.speak(utter); } catch (_) {}
+            const offline = getJapaneseVoices().find(v => v.localService);
+            if (!selectedVoice || selectedVoice.localService || !offline) return;
+            let started = false;
+            utter.onstart = () => { started = true; };
+            setTimeout(() => {
+              if (!started && currentUtter === utter) speakWithBrowser(cleanText, false, offline);
+            }, 2500);
           }, 25);
         } catch (e) {
           showToast("语音播放失败，请稍后重试");
@@ -4840,6 +4786,7 @@
             });
           }
           localTtsSpeakers = flat;
+          setTimeout(warmUpSpeaker, 0);
           if (sel) {
             sel.innerHTML = flat.length
               ? flat.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.label)}</option>`).join("")
@@ -4869,6 +4816,111 @@
         }
       }
 
+      /* -------- 本地 TTS：分句合成 + 后台预合成 + 请求复用 -------- */
+      const ttsInFlight = new Map();
+      const warmedSpeakers = new Set();
+      let prefetchQueue = [];
+      let prefetchBusy = false;
+
+      function isLocalTtsActive() {
+        return !IS_MOBILE_DEVICE && (prefs.voiceEngine === "voicevox" || prefs.voiceEngine === "aivisspeech");
+      }
+
+      function cleanTtsText(text) {
+        return String(text || "").replace(/([\u3400-\u9FFF々〆ヶ][\u3400-\u9FFF々〆ヶぁ-ゖァ-ヺー]*)\{([^{}]+)\}/g, "$2").replace(/\{[^{}]+\}/g, "");
+      }
+
+      // 按标点切句，太短的并入前一段：第一段合成完就能先开口
+      function splitTtsChunks(text) {
+        const out = [];
+        (text.match(/[^、。！？!?]+[、。！？!?]*/g) || [text]).forEach(part => {
+          if (out.length && (out[out.length - 1].length < 6 || part.length < 4)) out[out.length - 1] += part;
+          else out.push(part);
+        });
+        return out;
+      }
+
+      function getTtsParams() {
+        const clamp = (v, d, lo, hi) => Math.min(hi, Math.max(lo, Number(v) || d));
+        return {
+          baseUrl: normalizeTtsUrl(prefs.localTtsUrl || getDefaultLocalTtsUrl(prefs.voiceEngine)),
+          speakerId: String(prefs.localTtsSpeakerId || (localTtsSpeakers[0] && localTtsSpeakers[0].id) || ""),
+          pitch: clamp(prefs.voicePitch, 0.9, 0.6, 1.2),
+          rate: clamp(prefs.voiceRate, 0.9, 0.6, 1.2),
+          volume: clamp(prefs.voiceVolume, 0.85, 0.2, 1.0)
+        };
+      }
+
+      // 让引擎提前载入声线，避免第一次朗读特别慢
+      function warmUpSpeaker() {
+        const { baseUrl, speakerId } = getTtsParams();
+        const key = `${baseUrl}|${speakerId}`;
+        if (!speakerId || warmedSpeakers.has(key)) return;
+        warmedSpeakers.add(key);
+        fetch(`${baseUrl}/initialize_speaker?speaker=${encodeURIComponent(speakerId)}&skip_reinit=true`, { method: "POST" })
+          .catch(() => warmedSpeakers.delete(key));
+      }
+
+      // 同一段文字只合成一次：缓存命中直接返回，合成中则复用同一个请求
+      function synthesizeChunk(text) {
+        const p = getTtsParams();
+        const key = [p.baseUrl, p.speakerId, p.pitch, p.rate, p.volume, text].join("|");
+        if (localTtsCache.has(key)) {
+          const blob = localTtsCache.get(key);
+          localTtsCache.delete(key);
+          localTtsCache.set(key, blob);
+          return Promise.resolve(blob);
+        }
+        if (ttsInFlight.has(key)) return ttsInFlight.get(key);
+        const job = (async () => {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 25000);
+          try {
+            const sp = encodeURIComponent(p.speakerId);
+            const qRes = await fetch(`${p.baseUrl}/audio_query?text=${encodeURIComponent(text)}&speaker=${sp}`, { method: "POST", signal: ctrl.signal });
+            if (!qRes.ok) throw new Error(`audio_query HTTP ${qRes.status}`);
+            const query = await qRes.json();
+            query.speedScale = p.rate;
+            query.pitchScale = (p.pitch - 1.0) * 0.15;
+            query.volumeScale = p.volume;
+            const sRes = await fetch(`${p.baseUrl}/synthesis?speaker=${sp}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(query),
+              signal: ctrl.signal
+            });
+            if (!sRes.ok) throw new Error(`synthesis HTTP ${sRes.status}`);
+            const blob = await sRes.blob();
+            localTtsCache.set(key, blob);
+            if (localTtsCache.size > LOCAL_TTS_CACHE_MAX) localTtsCache.delete(localTtsCache.keys().next().value);
+            return blob;
+          } finally {
+            clearTimeout(timer);
+            ttsInFlight.delete(key);
+          }
+        })();
+        ttsInFlight.set(key, job);
+        return job;
+      }
+
+      // 换题时丢弃旧队列；逐段合成，避免一次塞满引擎
+      function prefetchSpeech(texts) {
+        if (!isLocalTtsActive() || !getTtsParams().speakerId) return;
+        warmUpSpeaker();
+        prefetchQueue = texts.filter(Boolean).flatMap(t => splitTtsChunks(cleanTtsText(t)));
+        runPrefetch();
+      }
+
+      async function runPrefetch() {
+        if (prefetchBusy) return;
+        prefetchBusy = true;
+        while (prefetchQueue.length) {
+          try { await synthesizeChunk(prefetchQueue.shift()); }
+          catch (_) { prefetchQueue = []; }
+        }
+        prefetchBusy = false;
+      }
+
       async function playTtsBlob(blob, reqId) {
         if (reqId !== currentTtsReqId) return;
         stopCurrentAudio();
@@ -4876,99 +4928,33 @@
         const audio = new Audio(url);
         currentAudio = audio;
         currentAudioUrl = url;
-        audio.onended = () => {
-          if (currentAudioUrl === url) stopCurrentAudio();
-        };
+        const done = new Promise(resolve => { audio.onended = audio.onpause = audio.onerror = resolve; });
         await audio.play();
+        await done;
       }
 
       async function speakWithLocalTts(cleanText) {
         const reqId = ++currentTtsReqId;
-        if (currentTtsController) {
-          try { currentTtsController.abort(); } catch (_) {}
-          currentTtsController = null;
-        }
         stopCurrentAudio();
-
-        const baseUrl = normalizeTtsUrl(prefs.localTtsUrl || getDefaultLocalTtsUrl(prefs.voiceEngine));
-        if (!prefs.localTtsSpeakerId && localTtsSpeakers.length === 0) {
-          const ok = await loadLocalTtsSpeakers(true);
-          if (reqId !== currentTtsReqId) return;
-          if (!ok) {
-            if (Date.now() - lastFallbackToastAt > 5000) {
-              lastFallbackToastAt = Date.now();
-              showToast("未检测到本地 VOICEVOX/AivisSpeech，已回退浏览器语音");
-            }
-            speakWithBrowser(cleanText);
-            return;
-          }
-        }
-        const speakerId = String(prefs.localTtsSpeakerId || (localTtsSpeakers[0] && localTtsSpeakers[0].id) || 1);
-        const pitchVal = Math.min(1.2, Math.max(0.6, Number(prefs.voicePitch) || 0.9));
-        const rateVal = Math.min(1.2, Math.max(0.6, Number(prefs.voiceRate) || 0.9));
-        const volVal = Math.min(1.0, Math.max(0.2, Number(prefs.voiceVolume) || 0.85));
-        const cacheKey = `${baseUrl}|${speakerId}|${pitchVal.toFixed(2)}|${rateVal.toFixed(2)}|${volVal.toFixed(2)}|${cleanText}`;
-
-        const cachedBlob = localTtsCache.get(cacheKey);
-        if (cachedBlob) {
-          // 刷新 LRU 位置，重复听同一句秒开
-          localTtsCache.delete(cacheKey);
-          localTtsCache.set(cacheKey, cachedBlob);
-          try {
-            await playTtsBlob(cachedBlob, reqId);
-            return;
-          } catch (playErr) {
-            if (reqId !== currentTtsReqId) return;
-            stopCurrentAudio();
-            if (playErr && playErr.name === "NotAllowedError") {
-              showToast("浏览器拦截了自动播放，请再点一次朗读");
-              return;
-            }
-            localTtsCache.delete(cacheKey);
-          }
-        }
-
-        const ctrl = new AbortController();
-        currentTtsController = ctrl;
-        let timedOut = false;
-        const timer = setTimeout(() => {
-          timedOut = true;
-          try { ctrl.abort(); } catch (_) {}
-        }, 25000);
-
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        const chunks = splitTtsChunks(cleanText);
+        let index = 0;
         try {
-          const qRes = await fetch(
-            `${baseUrl}/audio_query?text=${encodeURIComponent(cleanText)}&speaker=${encodeURIComponent(speakerId)}`,
-            { method: "POST", signal: ctrl.signal }
-          );
-          if (!qRes.ok) throw new Error(`audio_query HTTP ${qRes.status}`);
-          const query = await qRes.json();
-          query.speedScale = rateVal;
-          query.pitchScale = (pitchVal - 1.0) * 0.15;
-          query.volumeScale = volVal;
-
-          const sRes = await fetch(
-            `${baseUrl}/synthesis?speaker=${encodeURIComponent(speakerId)}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(query),
-              signal: ctrl.signal
+          if (!getTtsParams().speakerId) await loadLocalTtsSpeakers(true);
+          if (!getTtsParams().speakerId) throw new Error("未检测到本地引擎");
+          let next = synthesizeChunk(chunks[0]);
+          for (; index < chunks.length; index++) {
+            const blob = await next;
+            if (reqId !== currentTtsReqId) return;
+            if (index + 1 < chunks.length) {
+              next = synthesizeChunk(chunks[index + 1]);
+              next.catch(() => {});
             }
-          );
-          if (!sRes.ok) throw new Error(`synthesis HTTP ${sRes.status}`);
-          const blob = await sRes.blob();
-          if (reqId !== currentTtsReqId) return;
-
-          localTtsCache.set(cacheKey, blob);
-          if (localTtsCache.size > LOCAL_TTS_CACHE_MAX) {
-            const oldestKey = localTtsCache.keys().next().value;
-            localTtsCache.delete(oldestKey);
+            await playTtsBlob(blob, reqId);
+            if (reqId !== currentTtsReqId) return;
           }
-
-          await playTtsBlob(blob, reqId);
+          stopCurrentAudio();
         } catch (err) {
-          // 被用户新点击主动取消时静默退出，不弹错误也不回退
           if (reqId !== currentTtsReqId) return;
           stopCurrentAudio();
           if (err && err.name === "NotAllowedError") {
@@ -4977,30 +4963,21 @@
           }
           if (Date.now() - lastFallbackToastAt > 5000) {
             lastFallbackToastAt = Date.now();
-            if (timedOut) {
-              showToast("本地语音合成超时（25秒），已回退浏览器语音");
-            } else {
-              const reason = err && err.message ? err.message : "网络或引擎异常";
-              showToast(`本地语音调用失败（${reason}），已回退浏览器语音`);
-            }
+            showToast("本地语音调用失败，已回退浏览器语音");
           }
-          speakWithBrowser(cleanText);
-        } finally {
-          clearTimeout(timer);
-          if (currentTtsController === ctrl) currentTtsController = null;
+          speakWithBrowser(chunks.slice(index).join(""));
         }
       }
 
       function speakJapanese(text, forceDefaultVoice = false) {
         if (!text) return;
-        // 使用词条标注的读音朗读，避免「明日」「本気」等特殊读法被系统读成默认音读。
-        const cleanText = String(text).replace(/([\u3400-\u9FFF々〆ヶ][\u3400-\u9FFF々〆ヶぁ-ゖァ-ヺー]*)\{([^{}]+)\}/g, "$2").replace(/\{[^{}]+\}/g, "");
-        const wantsLocal = prefs.voiceEngine === "voicevox" || prefs.voiceEngine === "aivisspeech";
-        // 手机端无法访问电脑本机 127.0.0.1 的 VOICEVOX/AivisSpeech，静默使用手机系统最佳日语语音
-        if (wantsLocal && !forceDefaultVoice && !IS_MOBILE_DEVICE) {
+        const cleanText = cleanTtsText(text);
+        if (isLocalTtsActive() && !forceDefaultVoice) {
           speakWithLocalTts(cleanText);
           return;
         }
+        currentTtsReqId++;
+        stopCurrentAudio();
         speakWithBrowser(cleanText, forceDefaultVoice);
       }
 
@@ -6993,7 +6970,6 @@
           clearInterval(survivalState.timerId);
           survivalState.timerId = null;
         }
-        survivalState.qRef = null;
         survivalState.paused = false;
       }
 
@@ -7071,8 +7047,7 @@
           }
         } else {
           session.streak = 0;
-          // 闪卡「模糊」只排期复习，不污染错题本
-          if (!(q.qKind === "flashcard" && q.extra && q.extra.halfCredit)) recordWrongWord(q.targetId);
+          recordWrongWord(q.targetId);
           if (statKey === "survival") {
             survivalState.lives = Math.max(0, survivalState.lives - 1);
             if (survivalState.lives <= 0) {
@@ -7561,7 +7536,7 @@
           qHintRow.innerHTML = isAnswered ? `<span class="tag tag-neutral">答案：${escapeHtml(target.word)}（${escapeHtml(target.reading)}）</span>` : "";
           const lBtn = document.getElementById("listenPlayBtn");
           if (lBtn) lBtn.onclick = () => speakJapanese(target.reading);
-          if (!isAnswered && !IS_MOBILE_DEVICE && window.__lastListenQ !== q) { window.__lastListenQ = q; setTimeout(() => speakJapanese(target.reading), 120); }
+          if (!isAnswered && !IS_MOBILE_DEVICE) setTimeout(() => speakJapanese(target.reading), 120);
         } else if (q.qKind === "cloze") {
           const clozeRaw = buildClozeSentence(target) || target.example;
           const clozeHtml = toRuby(clozeRaw).replace(/＿＿＿/g, `<span class="cloze-blank">＿＿＿</span>`);
@@ -7579,10 +7554,10 @@
         } else if (q.qKind === "homograph") {
           dirTag.textContent = "同形异读辨析";
           qPrompt.textContent = `结合例句语境，选择「${target.word}」在此句中的读法：`;
+          const blanked = buildClozeSentence(target) || target.example;
           qWordDisplay.className = "cloze-sentence ruby-text";
-          qWordDisplay.innerHTML = buildHomographSentenceHtml(target);
-          const hintMeaning = isAnswered ? target.meaning : maskHomographMeaning(target.meaning);
-          qHintRow.innerHTML = hintMeaning ? `<span class="tag tag-neutral">释义：${escapeHtml(hintMeaning)}</span>` : "";
+          qWordDisplay.innerHTML = toRuby(blanked).replace(/＿＿＿/g, `<span class="cloze-blank">${escapeHtml(target.word)}</span>`);
+          qHintRow.innerHTML = `<span class="tag tag-neutral">释义：${escapeHtml(target.meaning)}</span>`;
         } else if (q.qKind === "spelling") {
           dirTag.textContent = "读音拼写";
           qPrompt.textContent = "请输入该歌词词汇的假名读音：";
@@ -7682,12 +7657,15 @@
             optionsGrid.querySelectorAll(".option-btn").forEach(btn => {
               btn.addEventListener("click", () => handleSelectOption(btn.dataset.optid));
             });
-            if (activeMode === "survival") { if (survivalState.qRef !== q || !survivalState.timerId) { survivalState.qRef = q; startSurvivalTimer(q); } }
+            if (activeMode === "survival") startSurvivalTimer(q);
             else stopSurvivalTimer();
           } else {
             stopSurvivalTimer();
           }
         }
+
+        // 出题时就静默合成本题例句（不发声，不会泄露答案）
+        if (!isAnswered) prefetchSpeech([target.example, target.reading]);
 
         // 答题结果栏与解析（选择题 4 项完整解析；非选择题展示目标词完整解析）
         const resultAction = document.getElementById("quizResultAction");
@@ -7733,6 +7711,10 @@
             }).join("");
           }
           bindExplainCardActions(explainGrid);
+          // 答完题就在后台合成例句，点 🔊 时基本可以直接播
+          prefetchSpeech([target.example, target.reading].concat(
+            isNonChoice ? [] : q.optionIds.filter(id => id !== q.targetId).map(id => vocabMap.get(id).example)
+          ));
         } else {
           resultAction.style.display = "none";
           explainSection.style.display = "none";
@@ -8051,7 +8033,6 @@
         document.querySelectorAll(".view").forEach(sec => {
           sec.classList.toggle("active", sec.id === `view-${viewName}`);
         });
-        if (viewName !== "quiz") stopSurvivalTimer();
         if (viewName === "quiz") renderQuizView();
         else if (viewName === "library") renderLibraryView();
         else if (viewName === "notebook") renderNotebookView();
@@ -9322,6 +9303,7 @@
       bindEvents();
       renderQuizView();
       checkUrlHashSync();
+      if (isLocalTtsActive()) loadLocalTtsSpeakers(true);
       fillGistInputsUI();
       if (gistCfg.autoSync && gistCfg.gistId && gistCfg.token) {
         setTimeout(() => cloudSyncWithGist(true), 600);
